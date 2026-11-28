@@ -80,5 +80,5 @@ Volume des extraits, musique de menu (activée, volume), animations réduites, �
 | Interface | Terminé | Sons d'interface, icône et manifeste web, validation sur appareils |
 | Catalogue | 2234 titres en jeu | Relancer le recoupement MusicBrainz sur les nouveaux titres, relire les années restantes |
 | Catégories | Origines, époques et genres en place | Remplir chaque genre et chaque époque |
-| Déploiement | Préparé dans le dépôt | Première image, secrets, domaine |
+| Déploiement | En ligne, parties réelles sans bug signalé | — |
 | Mode en ligne | V2 | Tout (lecture synchronisée chez chaque joueur, parties publiques) |

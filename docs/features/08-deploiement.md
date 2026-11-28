@@ -1,6 +1,6 @@
 # 08 — Déploiement sur le VPS
 
-Statut : En cours
+Statut : Terminé
 
 Déployer le mode local sur le VPS, de la même façon que SDPC : deux images Docker poussées par GitHub Actions dans le registre privé, K3s et Keel sur le VPS, Traefik en HTTPS. Le détail est dans [DEPLOY.md](../../DEPLOY.md).
 
@@ -13,16 +13,16 @@ Déployer le mode local sur le VPS, de la même façon que SDPC : deux images Do
 - [x] `.github/workflows/deploy-server.yml` et `deploy-client.yml` : type-check, tests, build, push (le client se reconstruit aussi quand `server/src/**` change)
 - [x] Modèles des manifests K3s dans `docs/deploy/`
 - [x] Étapes des workflows simulées hors Docker dans une copie propre (tests, build, démarrage, `/api/health`)
-- [ ] Première construction des images par GitHub Actions (Docker absent du poste de dev)
+- [x] Première construction des images par GitHub Actions (Docker absent du poste de dev)
 
 ### Sur le VPS et GitHub
 
-- [ ] Secrets du dépôt : `REGISTRY_URL`, `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`
-- [ ] Domaine choisi, DNS vers le VPS
-- [ ] Dossiers `flashback-client/` et `flashback-server/` dans `/home/deploy/apps-k3s/`, `kubectl apply -f .`
+- [x] Secrets du dépôt : `REGISTRY_URL`, `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`
+- [x] Domaine choisi, DNS vers le VPS
+- [x] Dossiers `flashback-client/` et `flashback-server/` dans `/home/deploy/apps-k3s/`, `kubectl apply -f .`
 - [x] `/api/health` renvoie le bon nombre de titres et une date de vérification des liens (94 titres, vérifiés le 17/11/2026)
 - [x] Médias retirés du VPS : montage `media` supprimé du Deployment, `/media` retiré de l'IngressRoute, dossier supprimé
-- [ ] Partie complète en HTTPS : écran hôte sur un PC, deux téléphones en 4G (son, WebSocket, reconnexion)
+- [x] Partie complète en HTTPS : écran hôte sur un PC, deux téléphones en 4G (son, WebSocket, reconnexion) : plusieurs soirées entre amis sans bug signalé (28/11/2026)
 
 ## Décisions
 
