@@ -22,5 +22,7 @@ Direction : « néon sur fond de nuit », disques vinyle et notes de musique. Th
 - [x] Mentions en bas du menu (jeu non officiel et gratuit, extraits et pochettes fournis par iTunes, droits aux artistes) avec liens vers la page `/legal` (`LegalView`) : projet, éditeur (particulier non professionnel, LCEN) et hébergeur (OVH), droits et ressources, retrait de contenu, confidentialité (données en mémoire, journaux, stockage local, Apple), règles d'usage, contact (Discord et X OverAngelix) ; le menu tient toujours à 1280x720
 - [ ] Sons d'interface et jingle de victoire
 - [ ] Écouter la musique de menu sur de vrais haut-parleurs et ajuster le mixage (vérifié seulement par mesure : niveau, saturation, silences)
-- [ ] Icône d'application (favicon, écran d'accueil du téléphone) et manifeste web
+- [x] Icône d'application et manifeste web : le logo du jeu (deux croches en dégradé) sur le fond nuit et les halos des pubs, généré par `npm run icons:build` (`client/scripts/icons.mjs`, rendu par Chrome) : favicon SVG et 32 px, icônes 192 et 512, icône « maskable » pour Android, icône iPhone. Manifeste en plein écran, sans orientation imposée (salon et saisie du nom restent possibles en portrait)
+- [x] Aperçu d'un lien partagé (Discord, WhatsApp, X) : balises Open Graph dans `index.html`, image `og-image.png` rendue par `marketing/render.sh` depuis `marketing/og.html` (la pub X recadrée en 1600x840)
+- [ ] Installer le jeu sur l'écran d'accueil d'un vrai iPhone et d'un vrai Android, et partager le lien sur Discord pour voir l'aperçu
 - [ ] Vérifier le rendu sur de vrais téléphones iOS et Android et sur une vraie télé

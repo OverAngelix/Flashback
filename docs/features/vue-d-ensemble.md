@@ -77,7 +77,7 @@ Volume des extraits, musique de menu (activée, volume), animations réduites, �
 | Commentateur | Bêta, voix provisoires | Enregistrer les 41 phrases |
 | Solo (partie libre, campagne) | Terminé | Essais sur vrais téléphones, choix de l'avatar |
 | Mode local (hôte + manettes) | Jouable de bout en bout | Essais sur vraie télé, avancement automatique, mise en évidence des cartes gagnées |
-| Interface | Terminé | Sons d'interface, icône et manifeste web, validation sur appareils |
+| Interface | Terminé | Sons d'interface, validation sur appareils |
 | Catalogue | 2234 titres en jeu | Relancer le recoupement MusicBrainz sur les nouveaux titres, relire les années restantes |
 | Catégories | Origines, époques et genres en place | Remplir chaque genre et chaque époque |
 | Déploiement | En ligne, parties réelles sans bug signalé | — |

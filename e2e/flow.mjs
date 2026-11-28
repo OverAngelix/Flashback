@@ -118,6 +118,33 @@ try {
   await host.waitForFunction(() => !document.querySelector('[data-testid="splash"]'), { timeout: 8000 });
   ok("écran de démarrage : affiché au chargement, puis disparaît");
 
+  // Installation : manifeste servi en JSON, chaque icône est une image à la taille annoncée.
+  const install = await host.evaluate(async () => {
+    const link = (rel) => document.querySelector(`link[rel="${rel}"]`)?.getAttribute("href");
+    const res = await fetch(link("manifest"));
+    const manifest = await res.json();
+    const size = (src) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(`${img.naturalWidth}x${img.naturalHeight}`);
+      img.onerror = () => resolve("erreur");
+      img.src = src;
+    });
+    const icons = await Promise.all(manifest.icons.map(async (i) => ({ want: i.sizes, got: await size(i.src) })));
+    const og = new URL(document.querySelector('meta[property="og:image"]').content).pathname;
+    return {
+      type: res.headers.get("content-type"),
+      display: manifest.display,
+      icons,
+      apple: await size(link("apple-touch-icon")),
+      svg: await size(document.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute("href")),
+      og: await size(og),
+    };
+  });
+  if (!/json/.test(install.type ?? "")) throw new Error("manifeste servi en " + install.type);
+  for (const i of install.icons) if (i.got !== i.want) throw new Error(`icône du manifeste : ${i.want} attendue, ${i.got} reçue`);
+  if (install.apple !== "180x180" || install.svg === "erreur" || install.og !== "1600x840") throw new Error("icônes ou aperçu de partage : " + JSON.stringify(install));
+  ok(`installation : manifeste (${install.display}, ${install.icons.length} icônes), favicon, icône iPhone et aperçu de partage servis`);
+
   // Nouveautés : présentées au premier passage, puis plus jamais pour cette version.
   await painted(host, sel("news"), "modale des nouveautés");
   const newsVersion = (await text(host, sel("news-version"))).replace(/^v/, "");
