@@ -41,7 +41,7 @@ La date iTunes est celle de la sortie du fichier trouvé : réédition, compilat
 - [x] Format de la liste source : une ligne `"Titre - Artiste | genre, genre"` par titre, rangée par origine ; la clé de cache reste « Titre - Artiste »
 - [x] Compléter `source-tracks.ts` : 1226 tubes connus, avec leurs genres (voir [02-categories.md](02-categories.md))
 - [x] `npm run catalog:build` : 1214 titres jouables (441 français, 638 internationaux, 135 Europe & Latino) au 18/11/2026
-- [ ] Remplacer les 52 titres de `catalog-misses.json` (souvent absents de l'API iTunes ou seulement en remix et reprises : Bad Bunny, NTM, Booba, PNL, Ricchi e Poveri…)
+- [x] ~~Remplacer les 52 titres de `catalog-misses.json`~~ : presque tous rattrapés le 28/11/2026 par la fiche de l'artiste (voir « Version 2 000 titres ») ; les introuvables sont en commentaire dans `source-tracks.ts`
 - [x] Filtre des versions renforcé : mots français (instrumentale, a capella, acoustique), réenregistrements, versions accélérées, autres langues, maquettes ; une parenthèse qui parle de version, mix ou edit n'est acceptée que si elle est sans danger (« Single Version », « Radio Edit », « Mono »…) ; 50 résultats par recherche au lieu de 15 ; reprise automatique après une coupure réseau
 - [x] 80 années fausses corrigées à la main (116 années vérifiées au total) (compilations datées de 1900 ou 1949, rééditions), repérées en comparant iTunes à une estimation titre par titre
 - [x] Écoutés et validés : « One Love » (enregistrement de 1965), « Tom's Diner » (version de 1984) ; « Dragostea din tei » fixé sur la version de l'album *DiscO-Zone* (`| itunes:1573309498`)
@@ -53,6 +53,19 @@ La date iTunes est celle de la sortie du fichier trouvé : réédition, compilat
 - [x] Règle confirmée : l'année est celle de la sortie, pas celle où le titre a cartonné (« Makeba » 2015, « Kill Bill » 2022) ; 22 années récentes confirmées à la main
 - [ ] Contrôle qualité sur l'ensemble (doublons, versions, années)
 - [ ] Surveiller les titres retirés par la vérification quotidienne (journal du serveur, `/api/health`) et les remplacer
+
+## Version 2 000 titres (28/11/2026)
+
+- [x] Cinq lots ajoutés à `source-tracks.ts` (998 lignes après dédoublonnage) : français 2000-2026 (rap, pop, tendances TikTok, Videoclub, Nuit Incolore, Louisette & Amaury, Adèle Castillon), variété française d'avant 2000, classiques internationaux d'avant 2000, international 2000-2026 (dont les titres revenus par TikTok : « Another Love », « Sweater Weather », « Iris », « Pretty Little Baby »…), Europe & Latino
+- [x] Règle d'origine : une chanson en anglais d'un artiste européen (eurodance, italo disco) va dans International ; Europe & Latino garde les chansons en italien, espagnol, allemand, portugais…
+- [x] Au plus une dizaine de titres par artiste, et pas plusieurs du même artiste sur une même année
+- [x] `npm run catalog:build` : 2234 titres jouables (675 français, 1361 internationaux, 198 Europe & Latino), 0 échec
+- [x] Titres absents de la recherche iTunes (rap français, Bad Bunny…) retrouvés par la fiche de l'artiste (`search?entity=musicArtist` puis `lookup?id=<artistId>&entity=song&limit=200`) et imposés par `| itunes:<id>` : Booba, PNL, Damso, Ninho, NTM, Bad Bunny, « Bande organisée », « Petit génie », « Kongolese sous BBL » (versions originales), « Killing in the Name »…
+- [x] Une trentaine de mauvaises versions corrigées par `| itunes:<id>` (remix, démo, interlude, acoustique, doublage français de « Soda Pop », groupe hommage pour « Get It On », troupe de comédie musicale pour « Amsterdam »…)
+- [x] Retirés, faute d'enregistrement original chez iTunes (listés en commentaire dans `source-tracks.ts`) : « Les sucettes », « Laisse tomber les filles », « Sacré Charlemagne », « Toute la musique que j'aime », « Boulevard of Broken Dreams », « Mamma Maria », « Bécassine, c'est ma cousine », « Gaby oh Gaby » (live seulement), « Fuel » (live seulement), « Jenny from the Block » (remix seulement), « Katchi » (l'original de Nick Waterhouse, pas la version d'Ofenbach)…
+- [x] Années des nouveaux titres : chaque titre a été rédigé avec une année estimée, comparée à iTunes. 785 concordent ; sur 231 écarts, 145 années corrigées à la main (`yearSource: "manual"`, note datée), les autres gardées après examen (souvent l'estimation qui se trompait : « Belinda » 1972, « Notre Dame » 2023)
+- [ ] MusicBrainz a répondu 503 pendant le recoupement : relancer `npm run catalog:verify` et regarder les statuts `earlier` des nouveaux titres
+- [ ] Piège : un titre qui contient un mot de `ALT_VERSION` (« piano » dans « Piano Man ») désactive le filtre des versions pour cette recherche ; imposer l'identifiant si besoin
 
 ## Décisions
 

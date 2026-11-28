@@ -41,7 +41,7 @@ Statuts : À faire · En cours · Terminé · V2 (reporté).
 - Mentions légales (`/legal`) : éditeur OverAngelix, particulier non professionnel qui ne publie pas ses coordonnées (LCEN), hébergeur OVH SAS, contact par Discord ou X (pas d'adresse e-mail). Jeu gratuit, sans publicité, achats ni dons.
 - Sur téléphone, le jeu se joue en paysage (obligatoire pendant la partie) pour faire glisser la frise.
 - Le joueur doit toucher l'écran pour lancer la musique (restriction d'autoplay des navigateurs mobiles).
-- Version actuelle : 1214 titres jouables, uniquement des titres connus.
+- Version actuelle : 2234 titres jouables (28/11/2026), uniquement des titres connus.
 - L'année d'un titre est celle de sa sortie originale, pas celle où il a cartonné ni celle d'une réédition.
 - Catégories sur trois axes : origine (Français, International, Europe & Latino), époque (déduite de l'année) et genre (12 genres, sans « Variété française », qui va dans Pop). OU dans un axe, ET entre les axes, rien de coché = tout le catalogue.
 - Solo, sur un seul appareil (écran et manette) : partie libre (catégories au choix, 3 vies, record par sélection) et campagne de 12 niveaux à thème (titres tirés au sort, 3 vies, une étoile par vie restante, un niveau réussi ouvre le suivant). Progression gardée dans le navigateur.

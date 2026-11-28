@@ -60,7 +60,7 @@ Depuis la boîte « Solo » (`/solo`), sur un seul appareil qui joue lui-même l
 
 ## Le catalogue
 
-1214 titres jouables, de 1950 à 2026 (objectif atteint : au moins 1000 titres connus). Chaque titre a une origine (Français, International, Europe & Latino), une époque déduite de son année et un à trois genres ; on coche ce qu'on veut sur chaque axe (OU dans un axe, ET entre les axes, rien de coché = tout le catalogue). Extraits et pochettes sont lus directement chez Apple ; le serveur vérifie chaque jour que leurs liens répondent, les renouvelle au besoin et écarte un titre qu'Apple ne fournit plus. L'année d'iTunes est souvent fausse (rééditions, compilations), d'où un travail de vérification titre par titre (voir [01-catalogue.md](01-catalogue.md)).
+2234 titres jouables, de 1939 à 2026 (objectif atteint : plus de 2000 titres connus, au plus une dizaine par artiste). Chaque titre a une origine (Français, International, Europe & Latino), une époque déduite de son année et un à trois genres ; on coche ce qu'on veut sur chaque axe (OU dans un axe, ET entre les axes, rien de coché = tout le catalogue). Extraits et pochettes sont lus directement chez Apple ; le serveur vérifie chaque jour que leurs liens répondent, les renouvelle au besoin et écarte un titre qu'Apple ne fournit plus. L'année d'iTunes est souvent fausse (rééditions, compilations), d'où un travail de vérification titre par titre (voir [01-catalogue.md](01-catalogue.md)).
 
 ## Paramètres (par navigateur)
 
@@ -77,7 +77,7 @@ Volume des extraits, musique de menu (activée, volume), animations réduites, �
 | Solo (partie libre, campagne) | Terminé | Essais sur vrais téléphones, choix de l'avatar |
 | Mode local (hôte + manettes) | Jouable de bout en bout | Essais sur vrais téléphones et vraie télé, Wake Lock, avancement automatique, mise en évidence des cartes gagnées |
 | Interface | Terminé | Sons d'interface, icône et manifeste web, validation sur appareils |
-| Catalogue | 1214 titres en jeu | Remplacer les titres introuvables, relire les années restantes |
+| Catalogue | 2234 titres en jeu | Relancer le recoupement MusicBrainz sur les nouveaux titres, relire les années restantes |
 | Catégories | Origines, époques et genres en place | Remplir chaque genre et chaque époque |
 | Déploiement | Préparé dans le dépôt | Première image, secrets, domaine |
 | Mode en ligne | V2 | Tout (lecture synchronisée chez chaque joueur, parties publiques) |

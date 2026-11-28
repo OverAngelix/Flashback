@@ -121,7 +121,8 @@ Pièges connus :
 - iTunes limite à environ 20 requêtes par minute ; le script attend 3,2 s entre deux appels. MusicBrainz tolère 1 requête par seconde.
 - iTunes renvoie souvent des variantes (remix, a cappella, réenregistrement « 2024 Version », « Sped Up », « Spanglish »…) et des compilations aux dates absurdes (1900, 1949). `ALT_VERSION` couvre l'anglais et le français, et `altParenthetical` refuse toute parenthèse qui parle de version, mix ou edit sauf celles de `BENIGN_VERSION`. Après un `catalog:build`, regarder `match.trackName` des nouveaux titres. Pour forcer une nouvelle recherche, retirer l'entrée de `catalog.json` (en gardant son année si elle est `manual`). Si la recherche s'obstine sur une mauvaise version, imposer le titre dans la liste source : `"Titre - Artiste | genres | itunes:<trackId>"` (recherche `lookup`).
 - L'année retenue est celle de la sortie originale, pas celle où le titre a cartonné.
-- Certains tubes n'existent pas dans l'API de recherche (Bad Bunny, NTM, Booba, PNL) : les remplacer plutôt que de forcer.
+- Certains tubes n'existent pas dans l'API de recherche (Bad Bunny, NTM, Booba, PNL, beaucoup de rap français) mais sont dans la fiche de l'artiste : `search?entity=musicArtist&term=<artiste>` donne `artistId`, puis `lookup?id=<artistId>&entity=song&limit=200&country=FR` liste ses titres ; imposer ensuite `| itunes:<trackId>`. Un `itunes:` imposé est cherché dans la boutique de l'origine, puis US et FR : un identifiant vu seulement dans une autre boutique (IT…) échoue.
+- Un mot de `ALT_VERSION` dans le titre demandé (« piano » dans « Piano Man ») désactive le filtre des versions pour cette recherche : vérifier `match.trackName` et imposer l'identifiant.
 - Les titres de la liste d'origine peuvent être inexacts (« Les yeux revolver » est en réalité « Elle a les yeux revolver ») : un échec de correspondance vient souvent de là, regarder `catalog-misses.json`.
 
 ## Pubs (réseaux sociaux)
