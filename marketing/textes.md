@@ -2,33 +2,25 @@
 
 ## Instagram (avec flashback-instagram.png, 1080x1350)
 
-Tu reconnais le son en deux notes… mais tu sais de quelle année il est ? 🎶
+Tu reconnais la chanson… mais tu sais de quelle année elle est ? 🎶
 
-Flashback, c'est le jeu musical à faire entre potes :
-🎧 un extrait de 30 secondes, une seule écoute
-📅 tu places le titre au bon endroit dans ta frise chronologique
-🏆 le premier à 10 cartes gagne
+J'ai codé Flashback : 30 secondes d'extrait, tu places le titre au bon endroit dans ta frise, le premier à 10 cartes gagne. La télé joue le son, vos téléphones font manette.
 
-📺 La télé ou le PC joue le son, vos téléphones servent de manettes. Pas d'appli à installer, juste un code pour rejoindre.
-Pas d'amis sous la main ? Le mode solo a 12 niveaux à étoiles ⭐
+👉 flashback.moonfeather.fr
 
-Disco, rock, rap français, électro… plus de 1 200 titres des années 60 à aujourd'hui.
-
-👉 Lien en bio : flashback.moonfeather.fr
-
-#jeumusical #blindtest #soireeentreamis #jeudesoiree #quizmusical #musique #annees80 #annees90 #annees2000 #gamenight
+(Une adresse dans une légende Instagram n'est pas cliquable : la mettre aussi dans la bio.)
 
 ## Story Instagram (flashback-story.png, 1080x1920)
 
 Pas de légende en story : ajouter le sticker « Lien » vers https://flashback.moonfeather.fr et le poser sur le bouton rose (ou juste dessous). Texte du sticker : « Jouer à Flashback ».
-Rester entre 250 px du haut et 250 px du bas : Instagram y affiche le profil et le champ de réponse.
+Rester entre 250 px du haut et 250 px du bas : Instagram y affiche le profil et le champ de réponse. Une story ne se publie que depuis l'appli du téléphone.
 
 ## Twitter / X (avec flashback-twitter.png, 1600x900)
 
-Tu reconnais le son en deux notes… mais tu sais de quelle année il est ? 🎶
+278 caractères au compte de X (adresse comptée 23, émoji compté 2) : raccourcir plutôt qu'ajouter.
 
-Flashback : 30 s d'extrait, une écoute, et tu places le titre dans ta frise. Premier à 10 cartes gagne.
-
-📺 La télé joue le son, vos téléphones font manette. Sans appli.
+J'ai codé Flashback 🎶 un jeu musical à faire entre potes : 30 s d'extrait, et tu places le titre au bon endroit dans ta frise chronologique. La télé joue le son, les téléphones font manette, sans appli.
 
 👉 flashback.moonfeather.fr
+
+#gamedev #indiedev #webdev #VueJS #TypeScript
