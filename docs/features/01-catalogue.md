@@ -33,7 +33,8 @@ La date iTunes est celle de la sortie du fichier trouvé : réédition, compilat
 - [x] Recoupement MusicBrainz (seuls les écarts « earlier » sont des signaux ; une année MusicBrainz plus récente désigne en général une autre version)
 - [x] Titres signalés par MusicBrainz tranchés : « Quand on n'a que l'amour » (1956), « Shape of You » (2017), « Someone Like You » (2011)
 - [x] « Respire » (2002), « C'est la ouate » (1986) et « Sous le vent » (2000) fixés par vos soins
-- [ ] 27 titres où MusicBrainz n'est pas concluant : relire leur année, en priorité « La vie en rose » de ZAZ (2013) et « Si jamais j'oublie » de Zazie (2015), qui semblent suspects
+- [x] « La vie en rose » de ZAZ (2013, édition collector de *Recto verso*) et « Si jamais j'oublie » (2015) confirmés le 28/11/2026 ; ce dernier est de ZAZ, pas de Zazie (l'artiste affiché vient de la liste source, corrigé)
+- [ ] Les autres titres où MusicBrainz n'est pas concluant : relire leur année
 - [ ] Relire les années restantes en `itunes`
 
 ## Version finale (environ 1000 titres)
@@ -45,7 +46,9 @@ La date iTunes est celle de la sortie du fichier trouvé : réédition, compilat
 - [x] Filtre des versions renforcé : mots français (instrumentale, a capella, acoustique), réenregistrements, versions accélérées, autres langues, maquettes ; une parenthèse qui parle de version, mix ou edit n'est acceptée que si elle est sans danger (« Single Version », « Radio Edit », « Mono »…) ; 50 résultats par recherche au lieu de 15 ; reprise automatique après une coupure réseau
 - [x] 80 années fausses corrigées à la main (116 années vérifiées au total) (compilations datées de 1900 ou 1949, rééditions), repérées en comparant iTunes à une estimation titre par titre
 - [x] Écoutés et validés : « One Love » (enregistrement de 1965), « Tom's Diner » (version de 1984) ; « Dragostea din tei » fixé sur la version de l'album *DiscO-Zone* (`| itunes:1573309498`)
-- [ ] Relire : « It Must Have Been Love », « Ya Rayah », « Doudou », « Popcorn salé », « Victoire » de Shy'm, « So Easy (To Fall In Love) » (2026 d'après iTunes)
+- [x] Relus le 28/11/2026 : « It Must Have Been Love » passe sur la version de *Pretty Woman* (`| itunes:976541447`, 1990 au lieu de la version de Noël de 1987), « So Easy (To Fall In Love) » 2025 (2026 chez iTunes, réédition), « Ya Rayah » de Rachid Taha 1997 (single connu ; une première version existe sur l'album de 1993) ; confirmés : « Doudou » 2020, « Popcorn salé » 2022 (premier single de Santa), « Victoire » 2006
+- [x] « Sandstorm » : version radio imposée (`| itunes:290340779`), la version longue du single est moins connue
+- [ ] Piège : quand la ligne source change d'artiste, `catalog:build` garde l'ancienne entrée à côté de la nouvelle ; la retirer de `catalog.json` à la main
 - [x] Une ligne de la liste source peut imposer son titre iTunes (`| itunes:<trackId>`) quand la recherche choisit une mauvaise version ; une variante demandée dans le titre (« (CYRIL Remix) ») doit figurer dans le titre trouvé
 - [x] Vérification quotidienne des liens Apple par le serveur, renouvellement via `lookup?id=`, titres injouables écartés (`/api/health`)
 - [x] `npm run catalog:check` : même vérification, nouvelles adresses enregistrées dans `catalog.json` (94/94 valides au 17/11/2026)

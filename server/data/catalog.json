@@ -7063,7 +7063,7 @@
     "title": "Victoire",
     "artist": "Shy'm",
     "year": 2006,
-    "yearSource": "itunes",
+    "yearSource": "manual",
     "releaseDate": "2006-10-30T12:00:00Z",
     "origin": "fr",
     "genres": [
@@ -7077,7 +7077,8 @@
       "trackName": "Victoire",
       "artistName": "Shy'm",
       "collectionName": "Mes fantaisies"
-    }
+    },
+    "yearNote": "Album Mes fantaisies, 30/10/2006 (single en 2007) : année iTunes confirmée le 28/11/2026."
   },
   {
     "id": 577127306,
@@ -7862,7 +7863,7 @@
     "title": "La vie en rose (moderne)",
     "artist": "ZAZ",
     "year": 2013,
-    "yearSource": "itunes",
+    "yearSource": "manual",
     "releaseDate": "2013-05-10T12:00:00Z",
     "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/43/7d/2f437dbf-0148-9a11-feb7-7b084f81a27d/mzaf_9945271852057796386.plus.aac.p.m4a",
     "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/56/f7/37/56f737c5-f11a-a8c5-3b4d-5d8e5d02010c/825646366606.jpg/600x600bb.jpg",
@@ -7877,28 +7878,30 @@
     "genres": [
       "jazz",
       "chanson"
-    ]
+    ],
+    "yearNote": "Reprise de l'édition collector de Recto verso, 2013 : année iTunes confirmée le 28/11/2026."
   },
   {
     "id": 1114552487,
     "title": "Si jamais j’oublie",
-    "artist": "Zazie",
+    "artist": "ZAZ",
     "year": 2015,
-    "yearSource": "itunes",
+    "yearSource": "manual",
     "releaseDate": "2015-10-09T12:00:00Z",
+    "origin": "fr",
+    "genres": [
+      "pop"
+    ],
     "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/56/8f/54/568f549b-e561-c370-d428-e7a26b2d3d27/mzaf_17177091252086565648.plus.aac.p.m4a",
     "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a8/55/92/a855923c-6d73-db1a-4d1d-f641477d2122/825646021765.jpg/600x600bb.jpg",
     "appleUrl": "https://music.apple.com/fr/album/si-jamais-joublie/1114552254?i=1114552487&uo=4",
-    "query": "Si jamais j’oublie - Zazie",
+    "query": "Si jamais j’oublie - ZAZ",
     "match": {
       "trackName": "Si jamais j'oublie",
       "artistName": "ZAZ",
       "collectionName": "Sur la route"
     },
-    "origin": "fr",
-    "genres": [
-      "pop"
-    ]
+    "yearNote": "Single de ZAZ (album Sur la route), 2015 : année iTunes confirmée le 28/11/2026."
   },
   {
     "id": 1434408433,
@@ -9417,7 +9420,7 @@
     "title": "Doudou",
     "artist": "Aya Nakamura",
     "year": 2020,
-    "yearSource": "itunes",
+    "yearSource": "manual",
     "releaseDate": "2020-10-09T12:00:00Z",
     "origin": "fr",
     "genres": [
@@ -9431,7 +9434,8 @@
       "trackName": "Doudou",
       "artistName": "Aya Nakamura",
       "collectionName": "AYA"
-    }
+    },
+    "yearNote": "Single du 09/10/2020 (album Aya) : année iTunes confirmée le 28/11/2026."
   },
   {
     "id": 1506757239,
@@ -9692,7 +9696,7 @@
     "title": "Popcorn salé",
     "artist": "Santa",
     "year": 2022,
-    "yearSource": "itunes",
+    "yearSource": "manual",
     "releaseDate": "2022-03-25T12:00:00Z",
     "origin": "fr",
     "genres": [
@@ -9706,7 +9710,8 @@
       "trackName": "Popcorn Salé",
       "artistName": "SANTA",
       "collectionName": "RECOMMENCE-MOI"
-    }
+    },
+    "yearNote": "Premier single de Santa, sorti le 25/03/2022 (succès en 2024) : année iTunes confirmée le 28/11/2026."
   },
   {
     "id": 1770020887,
@@ -21700,25 +21705,26 @@
     }
   },
   {
-    "id": 949912552,
+    "id": 976541447,
     "title": "It Must Have Been Love",
     "artist": "Roxette",
-    "year": 1986,
-    "yearSource": "itunes",
-    "releaseDate": "1986-10-31T12:00:00Z",
+    "year": 1990,
+    "yearSource": "manual",
+    "releaseDate": "1987-11-23T12:00:00Z",
     "origin": "international",
     "genres": [
       "pop"
     ],
-    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dd/b7/84/ddb78417-5022-f3a0-27ca-9175c10dfc82/mzaf_11118735434076182123.plus.aac.p.m4a",
-    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/6a/0c/7f/6a0c7f6d-d4d3-7f81-545b-eb86cc7e112f/724383619658.jpg/600x600bb.jpg",
-    "appleUrl": "https://music.apple.com/us/album/it-must-have-been-love-christmas-for-the-broken-hearted/949912381?i=949912552&uo=4",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/04/68/b8/0468b889-2f1a-4e8a-4ba3-a0791bfcc9a1/mzaf_16922070313942926111.plus.aac.p.m4a",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/18/72/e3/1872e3d5-20d4-dcf1-c3af-a87a553b296c/825646124688.jpg/600x600bb.jpg",
+    "appleUrl": "https://music.apple.com/us/album/it-must-have-been-love/976541442?i=976541447&uo=4",
     "query": "It Must Have Been Love - Roxette",
     "match": {
-      "trackName": "It Must Have Been Love (Christmas For the Broken-Hearted)",
+      "trackName": "It Must Have Been Love",
       "artistName": "Roxette",
-      "collectionName": "Pearls of Passion"
-    }
+      "collectionName": "It Must Have Been Love - Single"
+    },
+    "yearNote": "Version de Pretty Woman, sortie en 1990 (iTunes donnait 1987, date de la version de Noël d'origine, aux paroles différentes). Corrigé le 28/11/2026."
   },
   {
     "id": 1440902348,
@@ -22921,22 +22927,22 @@
     }
   },
   {
-    "id": 290340781,
+    "id": 290340779,
     "title": "Sandstorm",
     "artist": "Darude",
     "year": 1999,
     "yearSource": "itunes",
-    "releaseDate": "1999-10-26T07:00:00Z",
+    "releaseDate": "1999-10-26T12:00:00Z",
     "origin": "international",
     "genres": [
       "electro"
     ],
-    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/26/4e/11264edf-3cea-a1d9-fed6-9f73fee103f2/mzaf_12750420373130943561.plus.aac.p.m4a",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f0/cf/9a/f0cf9a93-a4ef-5274-4197-35d312d38406/mzaf_12793731480222316899.plus.aac.p.m4a",
     "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e8/a7/45/e8a745f6-4d7e-bbbe-1711-1d2cb1059d65/mzi.wtoxufxr.jpg/600x600bb.jpg",
-    "appleUrl": "https://music.apple.com/us/album/sandstorm/290340777?i=290340781&uo=4",
+    "appleUrl": "https://music.apple.com/us/album/sandstorm-radio-edit/290340777?i=290340779&uo=4",
     "query": "Sandstorm - Darude",
     "match": {
-      "trackName": "Sandstorm",
+      "trackName": "Sandstorm (Radio Edit)",
       "artistName": "Darude",
       "collectionName": "Sandstorm - Single"
     }
@@ -28184,8 +28190,8 @@
     "id": 1817609507,
     "title": "So Easy (To Fall In Love)",
     "artist": "Olivia Dean",
-    "year": 2026,
-    "yearSource": "itunes",
+    "year": 2025,
+    "yearSource": "manual",
     "releaseDate": "2026-09-26T12:00:00Z",
     "origin": "international",
     "genres": [
@@ -28200,7 +28206,8 @@
       "trackName": "So Easy (To Fall In Love)",
       "artistName": "Olivia Dean",
       "collectionName": "The Art of Loving"
-    }
+    },
+    "yearNote": "Sortie le 26/09/2025 avec l'album The Art of Loving (iTunes donnait 2026, date d'une réédition). Corrigé le 28/11/2026."
   },
   {
     "id": 1838737598,
@@ -46682,8 +46689,8 @@
     "id": 1444077406,
     "title": "Ya Rayah",
     "artist": "Rachid Taha",
-    "year": 1993,
-    "yearSource": "itunes",
+    "year": 1997,
+    "yearSource": "manual",
     "releaseDate": "1993-08-26T12:00:00Z",
     "origin": "europe-latino",
     "genres": [
@@ -46698,7 +46705,8 @@
       "trackName": "Ya Rayah",
       "artistName": "Rachid Taha",
       "collectionName": "Carte blanche"
-    }
+    },
+    "yearNote": "Single du 26/08/1997 (album Carte blanche), la version connue ; une première version figurait sur l'album Rachid Taha de 1993 (iTunes donnait 1993). Corrigé le 28/11/2026."
   },
   {
     "id": 1751879330,
