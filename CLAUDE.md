@@ -89,6 +89,7 @@ Versions : le serveur est en TypeScript 7 (`tsconfig.json` doit déclarer `"type
 - Les avatars sont des icônes `mdi-*` dans `src/avatars.ts` ; l'index est l'identifiant échangé avec le serveur.
 - Solo : `SoloView` (`/solo`, partie libre et carte de la campagne) et `SoloPlayView` (`/solo/play`). `PlayTurn` reçoit `audio-url` pour jouer l'extrait pendant le geste (lecture autorisée sur mobile) et un slot `head`. Étoiles et records : `src/soloProgress.ts` (`localStorage`). `useSoloStart` crée la partie (nom des paramètres, avatar 0). `PlayView` renvoie une session solo vers `/solo/play`. Un niveau démarrant sans salon, `SoloPlayView` le présente d'abord (`showIntro` : premier titre pas encore écouté, fermé localement par « C'est parti »), puis affiche son nom dans le slot `head`.
 - Pendant la partie, la manette affiche `RotateOverlay` tant que le téléphone est en portrait (`useOrientation`).
+- Mise en veille : `useWakeLock(actif)` (contrôleur pur `src/wakeLock.ts`, testé avec un faux navigateur) garde l'écran allumé et redemande le verrou au retour de la page ; branché dans `HostView` (salle ouverte), `PlayView` (joueur dans la salle, hors fin de partie) et `SoloPlayView`. API absente hors HTTPS et `localhost` : le test de bout en bout la remplace par un faux (`window.__wakeHeld`) et Ben, arrivé en http par le QR code, n'en a pas.
 
 Pièges d'interface rencontrés (aucun n'est vu par le type-check ni le build) :
 

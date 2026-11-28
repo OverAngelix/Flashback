@@ -19,6 +19,7 @@ import { useControls } from "@/composables/useControls";
 import { useGame } from "@/composables/useGame";
 import { usePortraitPhone } from "@/composables/useOrientation";
 import { useRevealDelay } from "@/composables/useRevealDelay";
+import { useWakeLock } from "@/composables/useWakeLock";
 import { joinLink } from "@/joinUrl";
 
 const props = defineProps<{ code?: string }>();
@@ -30,6 +31,8 @@ const revealReady = useRevealDelay();
 /** Le téléphone a déjà ouvert la page sur une adresse joignable par les autres (réseau local ou domaine). */
 const origin = location.origin;
 const portrait = usePortraitPhone();
+// Un téléphone posé pendant le tour des autres ne doit pas se verrouiller (salon compris : le chef y règle la partie).
+useWakeLock(() => !!view.value && !!me.value && view.value.phase !== "finished");
 
 onMounted(() => {
   // Un lien /join/CODE vers une autre salle l'emporte sur une ancienne session mémorisée.

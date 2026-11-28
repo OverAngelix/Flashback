@@ -17,6 +17,7 @@ import { useControls } from "@/composables/useControls";
 import { useGame } from "@/composables/useGame";
 import { usePortraitPhone } from "@/composables/useOrientation";
 import { useSoloStart } from "@/composables/useSoloStart";
+import { useWakeLock } from "@/composables/useWakeLock";
 import { recordScore, recordStars, selectionKey, starsFor, useSoloProgress } from "@/soloProgress";
 
 /**
@@ -27,6 +28,7 @@ const router = useRouter();
 const { connection, view, me } = useGame();
 const { chosen, toggleCategory, clearCategories, start, advance } = useControls();
 const portrait = usePortraitPhone();
+useWakeLock(() => !!view.value && view.value.phase !== "finished");
 const progress = useSoloProgress();
 const startSolo = useSoloStart();
 

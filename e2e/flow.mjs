@@ -56,6 +56,21 @@ async function newPage(label, viewport) {
     const orig = HTMLMediaElement.prototype.play;
     // __lastAudio : le dernier extrait joué (la voix du commentateur a son propre élément).
     HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src); if (this.src.includes("/commentator/")) window.__voice = this; else window.__lastAudio = this; return orig.call(this); };
+    // Faux verrou de mise en veille (Chrome sans interface le refuse) : __wakeHeld compte les verrous tenus.
+    window.__wakeHeld = 0;
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        async request() {
+          window.__wakeHeld++;
+          const listeners = [];
+          let released = false;
+          return {
+            addEventListener: (_t, l) => listeners.push(l),
+            async release() { if (released) return; released = true; window.__wakeHeld--; listeners.forEach((l) => l()); },
+          };
+        },
+      },
+    });
   });
   return page;
 }
@@ -314,6 +329,13 @@ try {
   await shot(host, "05-host-waiting");
   ok(`commentateur : annonce le lancement à voix haute, sans rien afficher (${(await host.evaluate(() => window.__voice.src.split("/").at(-1)))})`);
   ok("Ana : c'est son tour ; l'hôte l'attend");
+  for (const [label, page] of [["hôte", host], ["Ana", ana]]) {
+    await page.waitForFunction(() => window.__wakeHeld === 1, { timeout: 3000 }).catch(async () => { throw new Error(`${label} : l'écran devrait être gardé allumé pendant la partie (${await page.evaluate(() => window.__wakeHeld)} verrou)`); });
+  }
+  // Ben est arrivé par le QR code, en http sur l'adresse du réseau local : pas un contexte sécurisé,
+  // le navigateur n'y offre pas le verrou et le jeu ne le demande pas.
+  if ((await ben.evaluate(() => window.__wakeHeld)) !== 0) throw new Error("Ben : aucun verrou ne devrait être demandé en http hors localhost");
+  ok("écran hôte et Ana (localhost) : mise en veille empêchée pendant la partie, un verrou chacun ; Ben (http sur le réseau local) : rien demandé");
 
   // Ben ne voit pas le bouton d'écoute
   if (await ben.$(sel("play-extract"))) throw new Error("Ben ne devrait pas pouvoir écouter");
@@ -683,6 +705,7 @@ try {
   await painted(solo, sel("play-extract"), "niveau 1");
   if ((await text(solo, sel("solo-level-name"))) !== "Niv.1·Premierspas") throw new Error("nom du niveau absent du tour : " + (await text(solo, sel("solo-level-name"))));
   ok("solo : le niveau se présente avant le premier titre, puis son nom reste affiché");
+  if ((await solo.evaluate(() => window.__wakeHeld)) !== 1) throw new Error("solo : l'écran devrait être gardé allumé pendant le niveau");
   if ((await text(solo, sel("solo-progress"))) !== "1/5cartes") throw new Error("progression inattendue : " + (await text(solo, sel("solo-progress"))));
   await shot(solo, "17-solo-turn");
   const firstOk = await soloPlace(solo, { wrong: true, clockShot: "17c-solo-extract-clock" });
@@ -719,6 +742,8 @@ try {
   await assertFits(solo, "fin de niveau en paysage", { vertical: true });
   await shot(solo, "19-solo-level-won");
   ok(`solo : niveau 1 réussi avec ${stars} étoiles`);
+  await solo.waitForFunction(() => window.__wakeHeld === 0, { timeout: 3000 }).catch(() => { throw new Error("solo : le verrou de mise en veille devrait être lâché en fin de niveau"); });
+  ok("solo : écran gardé allumé pendant le niveau (repris après le rechargement), relâché à la fin");
 
   // « Niveau suivant » lance le niveau 2 : sa fiche le présente. On l'abandonne pour revenir au menu.
   await solo.click(sel("solo-next"));

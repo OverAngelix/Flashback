@@ -22,6 +22,7 @@ import { useCommentator } from "@/composables/useCommentator";
 import { useControls } from "@/composables/useControls";
 import { useGame } from "@/composables/useGame";
 import { useRevealDelay } from "@/composables/useRevealDelay";
+import { useWakeLock } from "@/composables/useWakeLock";
 import { extractClock, formatSeconds } from "@/extractClock";
 import { joinBase, joinLink } from "@/joinUrl";
 import { qrDataUrl } from "@/qr";
@@ -30,6 +31,8 @@ const router = useRouter();
 const { connection, view, active } = useGame();
 const { chosen, leader, canStart, startBlocker, toggleCategory, clearCategories, setCardsToWin, setCommentator, start, advance, skipTurn, kick, replay } = useControls();
 const revealReady = useRevealDelay();
+// La télé ou le PC affiche le code puis la partie : il ne doit pas se mettre en veille entre deux gestes.
+useWakeLock(() => !!view.value);
 useCommentator(view);
 
 const joinUrls = ref<string[]>([]);

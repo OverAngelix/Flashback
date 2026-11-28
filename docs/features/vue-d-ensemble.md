@@ -56,6 +56,7 @@ Depuis la boîte « Solo » (`/solo`), sur un seul appareil qui joue lui-même l
 - **Joueur qui quitte** (bouton « Quitter ») : il est retiré avec sa frise ; si c'était son tour, le titre est défaussé et la main passe.
 - **Hôte qui quitte** : la salle est supprimée et les téléphones reviennent à l'accueil.
 - **Double clic** sur « Continuer » : ignoré par le serveur.
+- **Mise en veille** : l'écran hôte, les manettes en partie et le solo restent allumés (Wake Lock, en HTTPS seulement : pas sur une manette en http sur le réseau local).
 - **Salles abandonnées** : supprimées après 30 min sans connexion (100 salles au plus).
 
 ## Le catalogue
@@ -75,7 +76,7 @@ Volume des extraits, musique de menu (activée, volume), animations réduites, �
 | Groove | Terminé | — |
 | Commentateur | Bêta, voix provisoires | Enregistrer les 41 phrases |
 | Solo (partie libre, campagne) | Terminé | Essais sur vrais téléphones, choix de l'avatar |
-| Mode local (hôte + manettes) | Jouable de bout en bout | Essais sur vrais téléphones et vraie télé, Wake Lock, avancement automatique, mise en évidence des cartes gagnées |
+| Mode local (hôte + manettes) | Jouable de bout en bout | Essais sur vraie télé, avancement automatique, mise en évidence des cartes gagnées |
 | Interface | Terminé | Sons d'interface, icône et manifeste web, validation sur appareils |
 | Catalogue | 2234 titres en jeu | Relancer le recoupement MusicBrainz sur les nouveaux titres, relire les années restantes |
 | Catégories | Origines, époques et genres en place | Remplir chaque genre et chaque époque |

@@ -26,7 +26,7 @@ Client : Vite, Vue 3, Vuetify 4, TypeScript (`client/`). Écran hôte : `client/
 - [ ] Avancement automatique optionnel après quelques secondes (pour une partie sans aucun pilotage)
 - [x] Code QR pour rejoindre sans taper l'adresse : il mène à `/join/CODE` (code pré-rempli) et utilise l'adresse du réseau local, jamais `localhost`
 - [x] Bouton « Copier le lien » sous l'adresse : copie le lien direct `/join/CODE` (le même que le QR code) pour l'envoyer dans une conversation ; copie à l'ancienne quand la page est en http (réseau local), sinon le lien s'affiche pour une copie à la main (`CopyLinkButton`, `src/clipboard.ts`)
-- [ ] Empêcher la mise en veille de l'écran pendant la partie (Wake Lock)
+- [x] Empêcher la mise en veille de l'écran (Wake Lock, `src/wakeLock.ts`, `useWakeLock`) : écran hôte dès qu'une salle est ouverte, manette du salon à la fin de partie, solo jusqu'à la fin ; verrou redemandé quand la page redevient visible. Le navigateur ne le propose qu'en HTTPS (ou `localhost`) : une manette arrivée en http sur l'adresse du réseau local peut encore se mettre en veille
 - [x] Quitter l'écran met fin à la partie pour tout le monde (`host:close`, confirmation s'il y a des joueurs) : la salle est supprimée et les téléphones reviennent à l'accueil avec « L'hôte a mis fin à la partie »
 - [x] L'extrait s'éteint en fondu d'une seconde dès qu'on quitte son tour (joueur suivant, récapitulatif, fin de partie, départ du joueur actif)
 
