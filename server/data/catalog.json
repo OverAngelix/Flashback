@@ -17865,24 +17865,24 @@
     }
   },
   {
-    "id": 119213519,
+    "id": 119218490,
     "title": "L'amour toujours",
     "artist": "Gigi D'Agostino",
-    "year": 2000,
-    "yearSource": "itunes",
-    "releaseDate": "2000-01-01T12:00:00Z",
+    "year": 1999,
+    "yearSource": "manual",
+    "releaseDate": "2000-01-10T08:00:00Z",
     "origin": "international",
     "genres": [
       "electro"
     ],
-    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/5a/02/4e5a021e-3db4-f83a-3164-a6633ec4195f/mzaf_7418799857279310568.plus.aac.p.m4a",
-    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/06/c1/4e/mzi.oygaewss.jpg/600x600bb.jpg",
-    "appleUrl": "https://music.apple.com/us/album/lamour-toujours/119213690?i=119213519&uo=4",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/79/cc/0a/79cc0a96-005e-b05c-b909-050fba1bc59a/mzaf_1831286962869994264.plus.aac.p.m4a",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features124/v4/b8/5b/0f/b85b0ffe-c176-e059-ac32-7916f1b4bcf3/dj.rlatclib.jpg/600x600bb.jpg",
+    "appleUrl": "https://music.apple.com/us/album/lamour-toujours/119218848?i=119218490&uo=4",
     "query": "L'amour toujours - Gigi D'Agostino",
     "match": {
       "trackName": "L'amour Toujours",
       "artistName": "Gigi D'Agostino",
-      "collectionName": "Tecno Fes, Vol. 2"
+      "collectionName": "L'amour Toujours"
     }
   },
   {
@@ -25911,7 +25911,7 @@
     "year": 2012,
     "yearSource": "itunes",
     "releaseDate": "2012-07-15T07:00:00Z",
-    "origin": "europe-latino",
+    "origin": "international",
     "genres": [
       "pop",
       "electro"
@@ -25933,7 +25933,7 @@
     "year": 2018,
     "yearSource": "itunes",
     "releaseDate": "2018-06-15T12:00:00Z",
-    "origin": "europe-latino",
+    "origin": "international",
     "genres": [
       "pop",
       "rap"
@@ -25955,7 +25955,7 @@
     "year": 2020,
     "yearSource": "itunes",
     "releaseDate": "2020-06-26T07:00:00Z",
-    "origin": "europe-latino",
+    "origin": "international",
     "genres": [
       "pop",
       "rap"
@@ -25977,7 +25977,7 @@
     "year": 2022,
     "yearSource": "itunes",
     "releaseDate": "2022-08-19T07:00:00Z",
-    "origin": "europe-latino",
+    "origin": "international",
     "genres": [
       "pop",
       "rap"
@@ -25999,7 +25999,7 @@
     "year": 2018,
     "yearSource": "itunes",
     "releaseDate": "2018-05-18T07:00:00Z",
-    "origin": "europe-latino",
+    "origin": "international",
     "genres": [
       "pop"
     ],
@@ -26020,7 +26020,7 @@
     "year": 2019,
     "yearSource": "itunes",
     "releaseDate": "2019-04-12T12:00:00Z",
-    "origin": "europe-latino",
+    "origin": "international",
     "genres": [
       "pop"
     ],

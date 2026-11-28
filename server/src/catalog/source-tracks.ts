@@ -892,7 +892,7 @@ export const SOURCE_TRACKS: Record<OriginId, string[]> = {
     "Music Sounds Better with You - Stardust | electro, disco",
     "Boom, Boom, Boom, Boom!! - Vengaboys | electro, pop",
     "Better Off Alone - Alice Deejay | electro",
-    "L'amour toujours - Gigi D'Agostino | electro",
+    "L'amour toujours - Gigi D'Agostino | electro | itunes:119218490",
     "Sandstorm - Darude | electro",
     // Années 2000
     "Lady (Hear Me Tonight) - Modjo | electro, disco",
@@ -1076,6 +1076,10 @@ export const SOURCE_TRACKS: Record<OriginId, string[]> = {
     "Rude - MAGIC! | reggae, pop",
     "Waka Waka (This Time for Africa) - Shakira | pop",
     "The Fox (What Does the Fox Say?) - Ylvis | electro, pop",
+    "Gangnam Style - PSY | pop, electro",
+    "DDU-DU DDU-DU - BLACKPINK | pop, rap",
+    "FAKE LOVE - BTS | pop",
+    "Boy With Luv - BTS feat. Halsey | pop",
     "Dynamite - BTS | pop, disco",
     // Années 2020
     "The Fate of Ophelia - Taylor Swift | pop",
@@ -1111,6 +1115,8 @@ export const SOURCE_TRACKS: Record<OriginId, string[]> = {
     "Tattoo - Loreen | pop, electro",
     "TEXAS HOLD 'EM - Beyoncé | folk, pop",
     "A Bar Song (Tipsy) - Shaboozey | folk, rap",
+    "How You Like That - BLACKPINK | pop, rap",
+    "Pink Venom - BLACKPINK | pop, rap",
     "Golden - HUNTR/X | pop",
     "Butter - BTS | pop, disco",
     "I Wanna Be Your Slave - Måneskin | rock",
@@ -1290,13 +1296,7 @@ export const SOURCE_TRACKS: Record<OriginId, string[]> = {
     "Deutschland - Rammstein | metal",
     "Atemlos durch die Nacht - Helene Fischer | pop",
     "Dragostea din tei - O-Zone | pop, electro | itunes:1573309498",
-    // Corée et monde arabe
-    "Gangnam Style - PSY | pop, electro",
-    "DDU-DU DDU-DU - BLACKPINK | pop, rap",
-    "How You Like That - BLACKPINK | pop, rap",
-    "Pink Venom - BLACKPINK | pop, rap",
-    "FAKE LOVE - BTS | pop",
-    "Boy With Luv - BTS feat. Halsey | pop",
+    // Monde arabe
     "Didi - Khaled | pop",
     "Ya Rayah - Rachid Taha | rock, folk",
     // Ajouts 2023-2026 (liste fournie)
