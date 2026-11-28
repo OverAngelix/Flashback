@@ -109,6 +109,19 @@ export const RELEASES: readonly Release[] = [
       },
     ],
   },
+  {
+    version: "1.4",
+    items: [
+      {
+        id: "catalog",
+        icon: "mdi-music-box-multiple",
+        title: "Plus de 2 000 musiques",
+        text: "Des tubes de toutes les époques, à choisir par origine, époque et genre.",
+        updateTitle: "Plus de 2 000 musiques",
+        update: "Près de 1 000 tubes en plus : rap français, années 80, tendances TikTok, Europe et Amérique latine…",
+      },
+    ],
+  },
 ];
 
 export interface NewsSection {
