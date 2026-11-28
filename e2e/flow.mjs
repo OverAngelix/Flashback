@@ -194,9 +194,10 @@ try {
   ok("paramètres : nom par défaut mémorisé et proposé, animations réduites activées puis coupées");
 
   await host.click(sel("menu-host"));
-  await host.waitForFunction(() => window.__menuMusic.state().playing === false);
-  ok("musique de menu : coupée en entrant dans une partie");
   await host.waitForSelector(sel("room-code"));
+  await sleep(1500);
+  if (!(await host.evaluate(() => window.__menuMusic.state().playing))) throw new Error("la musique de menu devrait continuer dans le salon de l'écran hôte");
+  ok("musique de menu : continue dans le salon de l'écran hôte");
   await painted(host, sel("room-code"), "code de la salle");
   await assertFits(host, "salon de l'écran hôte");
   const code = await text(host, sel("room-code"));
@@ -298,8 +299,11 @@ try {
   ok("commentateur : marqué « Bêta », coupé par défaut, activé, coupé puis réactivé par le chef ; l'écran hôte suit");
   await shot(host, "03-host-lobby");
   await ana.waitForFunction(() => !document.querySelector('[data-testid="leader-start"]').disabled);
+  if (await ana.evaluate(() => window.__menuMusic?.state().playing)) throw new Error("la manette ne devrait pas jouer la musique de menu dans le salon");
   await ana.click(sel("leader-start"));
   ok("Ana (chef) : choisit la catégorie et lance la partie depuis son téléphone");
+  await host.waitForFunction(() => window.__menuMusic.state().playing === false);
+  ok("musique de menu : muette sur la manette dans le salon, coupée sur l'écran hôte au lancement de la partie");
 
   await ana.waitForSelector(sel("play-extract"));
   await painted(ana, sel("play-extract"), "tour d'Ana");

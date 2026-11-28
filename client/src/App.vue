@@ -27,10 +27,17 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Écran de démarrage : visible au moins un instant, le temps de charger les polices. */
 const booting = ref(settings.splash && !new URLSearchParams(location.search).has("nosplash"));
 
-// La musique accompagne les menus et les paramètres ; elle s'arrête en entrant dans une partie.
-const inMenu = computed(() => ["/", "/settings", "/solo", "/legal"].includes(route.path));
+// La musique joue partout (menus, salon de l'écran hôte, formulaire pour rejoindre) sauf en partie.
+// Une manette dans le salon d'une partie à plusieurs reste muette : c'est l'écran hôte qui la joue.
+const quiet = computed(() => {
+  const view = connection.state.view;
+  const inRoom = ["/host", "/play", "/solo/play"].includes(route.path) || route.path.startsWith("/join/");
+  if (!view || !inRoom) return false;
+  if (view.phase !== "lobby") return true;
+  return connection.state.session?.role === "player" && !view.solo;
+});
 watchEffect(() => {
-  if (settings.music && inMenu.value) menuMusic.start(settings.musicVolume);
+  if (settings.music && !quiet.value) menuMusic.start(settings.musicVolume);
   else menuMusic.stop();
 });
 watch(() => settings.musicVolume, (v) => menuMusic.setVolume(v));
