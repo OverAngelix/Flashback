@@ -128,9 +128,12 @@ function summary(catalog: CatalogTrack[]) {
   const validated = checked.filter((t) => t.yearCheck!.source === "validated").length;
   const mb = checked.filter((t) => t.yearCheck!.source === "musicbrainz");
   const count = (s: YearCheck["status"]) => mb.filter((t) => t.yearCheck!.status === s).length;
-  const toReview = mb.filter((t) => t.yearCheck!.status === "earlier");
+  // Un écart déjà tranché à la main (yearSource "manual") n'est plus à vérifier.
+  const earlier = mb.filter((t) => t.yearCheck!.status === "earlier");
+  const toReview = earlier.filter((t) => t.yearSource !== "manual");
+  const settled = earlier.length - toReview.length;
   console.log(
-    `\n${checked.length}/${catalog.length} titres traités : ${validated} validés d'office ; MusicBrainz : ${count("ok")} confirmés, ${count("earlier")} à vérifier, ${count("later")} non concluants, ${count("no-data")} sans donnée.`,
+    `\n${checked.length}/${catalog.length} titres traités : ${validated} validés d'office ; MusicBrainz : ${count("ok")} confirmés, ${toReview.length} à vérifier${settled ? ` (et ${settled} écarts tranchés à la main)` : ""}, ${count("later")} non concluants, ${count("no-data")} sans donnée.`,
   );
   for (const t of toReview) console.log(`  À VÉRIFIER : ${t.query} — retenu ${t.year}, MusicBrainz ${t.yearCheck!.mbYear}`);
 }
