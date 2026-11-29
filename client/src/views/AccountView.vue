@@ -4,11 +4,16 @@ import { useRouter } from "vue-router";
 import { AccountFailure, useAccount } from "@/account";
 import BrandMark from "@/components/BrandMark.vue";
 import { useSoloProgress } from "@/soloProgress";
+import { CAMPAIGN } from "@server/game/campaign";
 import { MAX_NAME_LENGTH } from "@server/game/types";
 
 const router = useRouter();
 const account = useAccount();
 const progress = useSoloProgress();
+
+const totalStars = computed(() => CAMPAIGN.reduce((sum, level) => sum + (progress.stars[level.id] ?? 0), 0));
+const levelsDone = computed(() => CAMPAIGN.filter((level) => (progress.stars[level.id] ?? 0) > 0).length);
+const bestFrieze = computed(() => Math.max(0, ...Object.values(progress.records)));
 
 const mode = ref<"login" | "register">("login");
 const pseudo = ref("");
@@ -19,25 +24,15 @@ const showPassword = ref(false);
 
 const registering = computed(() => mode.value === "register");
 
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n > 1 ? many : one}`;
-}
-
 async function submit() {
   error.value = "";
   notice.value = "";
   try {
     const enter = registering.value ? account.register : account.login;
-    const result = await enter(pseudo.value, password.value, progress);
+    await enter(pseudo.value, password.value, progress);
     password.value = "";
-    const parts: string[] = [];
-    if (result.levels) parts.push(plural(result.levels, "niveau récupéré", "niveaux récupérés"));
-    if (result.records) parts.push(plural(result.records, "record récupéré", "records récupérés"));
-    notice.value = result.sent
-      ? `Ta progression de ce navigateur a été reprise dans ton compte${parts.length ? ` (${parts.join(", ")} depuis ton compte)` : ""}.`
-      : parts.length
-        ? `Progression récupérée : ${parts.join(", ")}.`
-        : "";
+    // Connecté : retour direct à l'accueil (la progression du navigateur est déjà reprise dans le compte).
+    await router.push("/");
   } catch (e) {
     error.value = e instanceof AccountFailure ? e.message : "Une erreur est survenue.";
   }
@@ -74,21 +69,47 @@ async function remove() {
       <h1 class="display t-md">Compte</h1>
     </header>
 
-    <section v-if="account.state.pseudo" class="panel glass" data-testid="account-profile">
-      <div class="who">
-        <v-icon icon="mdi-account-circle" size="48" />
-        <div>
-          <div class="display t-md" data-testid="account-pseudo">{{ account.state.pseudo }}</div>
-          <div class="muted">Connecté. Tes parties solo comptent pour ton compte.</div>
+    <p v-if="notice" class="notice" data-testid="account-notice">{{ notice }}</p>
+
+    <template v-if="account.state.pseudo">
+      <section class="panel glass" data-testid="account-profile">
+        <div class="who">
+          <v-icon icon="mdi-account-circle" size="56" />
+          <div class="id">
+            <div class="display t-md" data-testid="account-pseudo">{{ account.state.pseudo }}</div>
+            <div class="muted">Connecté : tes parties solo comptent pour ton compte.</div>
+          </div>
+          <v-btn class="btn-ghost logout" size="default" prepend-icon="mdi-logout" data-testid="account-logout" @click="logout">Se déconnecter</v-btn>
         </div>
-      </div>
-      <p v-if="notice" class="notice" data-testid="account-notice">{{ notice }}</p>
-      <div class="actions">
-        <v-btn class="btn-primary" size="default" prepend-icon="mdi-trophy" to="/classement" data-testid="account-leaderboard">Classement</v-btn>
-        <v-btn class="btn-ghost" size="default" prepend-icon="mdi-logout" data-testid="account-logout" @click="logout">Se déconnecter</v-btn>
-        <v-btn class="btn-ghost" size="default" prepend-icon="mdi-delete" data-testid="account-delete" @click="askDelete = true">Supprimer mon compte</v-btn>
-      </div>
-    </section>
+      </section>
+
+      <section class="panel glass" data-testid="account-progress">
+        <h2 class="display t-sm">Ma progression</h2>
+        <div class="stats">
+          <div class="stat">
+            <v-icon icon="mdi-star" color="warning" size="26" />
+            <div class="display t-md" data-testid="account-stars">{{ totalStars }} / {{ CAMPAIGN.length * 3 }}</div>
+            <div class="muted">étoiles</div>
+          </div>
+          <div class="stat">
+            <v-icon icon="mdi-flag-checkered" size="26" />
+            <div class="display t-md">{{ levelsDone }} / {{ CAMPAIGN.length }}</div>
+            <div class="muted">niveaux réussis</div>
+          </div>
+          <div class="stat">
+            <v-icon icon="mdi-cards" size="26" />
+            <div class="display t-md">{{ bestFrieze || "–" }}</div>
+            <div class="muted">meilleure frise</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel glass danger" data-testid="account-danger">
+        <h2 class="display t-sm">Zone sensible</h2>
+        <p class="muted">Supprime ton compte, ta campagne et tes records en ligne. Ta progression reste dans ce navigateur.</p>
+        <v-btn class="btn-ghost danger-btn" size="default" prepend-icon="mdi-delete" data-testid="account-delete" @click="askDelete = true">Supprimer mon compte</v-btn>
+      </section>
+    </template>
 
     <section v-else class="panel glass">
       <v-btn-toggle v-model="mode" mandatory divided color="primary" class="tabs" density="comfortable">
@@ -98,7 +119,7 @@ async function remove() {
 
       <p class="muted intro">
         {{ registering ? "Un pseudo et un mot de passe suffisent : pas d'adresse e-mail. Ton pseudo apparaît au classement." : "Retrouve ta campagne et tes records." }}
-        La progression déjà gagnée dans ce navigateur est reprise dans ton compte.
+        <strong>La progression déjà gagnée dans ce navigateur est reprise dans ton compte.</strong>
       </p>
 
       <form class="form" @submit.prevent="submit">
@@ -191,7 +212,40 @@ async function remove() {
 .who {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
+}
+.id {
+  flex: 1;
+  min-width: 0;
+}
+.logout {
+  margin-left: auto;
+}
+.panel h2 {
+  margin: 0;
+}
+.panel p {
+  margin: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--glass);
+  text-align: center;
+}
+.danger-btn {
+  align-self: flex-start;
 }
 .notice {
   margin: 0;
