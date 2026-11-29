@@ -74,6 +74,22 @@ describe("newsFor", () => {
   });
 });
 
+describe("version 1.5 publiée", () => {
+  it("ne présente à un nouveau venu que le solo avec son classement, le reste est pour ceux qui connaissaient déjà le jeu", () => {
+    const welcome = newsFor(null)!;
+    expect(welcome.welcome).toBe(true);
+    const titles = welcome.sections[0]!.items.map((i) => i.title);
+    expect(titles).toContain("Mode solo avec classement");
+    expect(titles).not.toContain("Un salon façon Jackbox");
+    expect(titles).not.toContain("Suite automatique");
+    const update = newsFor("1.4")!;
+    expect(update.sections.map((s) => s.version)).toEqual(["1.5"]);
+    expect(update.sections[0]!.items.map((i) => i.title)).toEqual([
+      "Nouveau : le classement solo", "Un salon façon Jackbox", "Suite automatique", "L'écran reste allumé",
+    ]);
+  });
+});
+
 describe("seenVersion / markSeen", () => {
   it("mémorise la version vue", () => {
     const data = new Map<string, string>();

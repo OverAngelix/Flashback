@@ -122,6 +122,41 @@ export const RELEASES: readonly Release[] = [
       },
     ],
   },
+  {
+    version: "1.5",
+    items: [
+      // Seule nouveauté présentée à un nouveau venu : le solo, avec son classement. Le reste n'intéresse que ceux qui connaissaient déjà le jeu.
+      {
+        id: "solo",
+        icon: "mdi-account-music",
+        title: "Mode solo avec classement",
+        text: "Une partie libre avec 3 vies, une campagne de 12 niveaux à étoiles, et un compte facultatif pour garder ta progression et apparaître au classement des meilleures frises.",
+        updateTitle: "Nouveau : le classement solo",
+        update: "Crée un compte depuis l'accueil (un pseudo et un mot de passe, sans e-mail) : ta campagne et tes records te suivent, et tes meilleures frises rejoignent le classement.",
+      },
+      {
+        id: "lobby",
+        icon: "mdi-television-play",
+        title: "Un salon façon Jackbox",
+        text: "Le salon de l'écran hôte met en grand le QR code, le code de la salle et les joueurs, avec les catégories en défilement.",
+        updateOnly: true,
+      },
+      {
+        id: "auto-advance",
+        icon: "mdi-skip-next-circle-outline",
+        title: "Suite automatique",
+        text: "La partie enchaîne seule après chaque révélation et chaque récapitulatif. À couper dans le salon, ou en cours de partie pour faire une pause.",
+        updateOnly: true,
+      },
+      {
+        id: "wake-lock",
+        icon: "mdi-brightness-6",
+        title: "L'écran reste allumé",
+        text: "Plus de mise en veille pendant une partie, sur l'écran hôte comme sur les téléphones et en solo.",
+        updateOnly: true,
+      },
+    ],
+  },
 ];
 
 export interface NewsSection {
