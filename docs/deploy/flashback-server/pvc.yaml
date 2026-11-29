@@ -1,0 +1,13 @@
+# Volume de la base SQLite (comptes, statistiques, scores). K3s le fournit avec sa classe de stockage
+# par défaut (local-path) : les données sont un dossier du VPS, qui survit aux mises à jour de l'image.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: flashback-db
+  namespace: dev
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

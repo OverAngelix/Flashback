@@ -22,6 +22,9 @@ spec:
         app: flashback-server
     spec:
       automountServiceAccountToken: false
+      # L'utilisateur « node » de l'image (uid/gid 1000) doit pouvoir écrire dans le volume de la base.
+      securityContext:
+        fsGroup: 1000
       imagePullSecrets:
         - name: registry-pull-secret
       containers:
@@ -30,6 +33,9 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
+          volumeMounts:
+            - name: db
+              mountPath: /app/db
           resources:
             requests:
               cpu: 50m
@@ -51,3 +57,7 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 20
             failureThreshold: 3
+      volumes:
+        - name: db
+          persistentVolumeClaim:
+            claimName: flashback-db

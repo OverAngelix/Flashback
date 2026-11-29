@@ -22,6 +22,11 @@ COPY --from=builder /app/dist ./dist
 # pochettes sont lus chez Apple par les navigateurs ; le serveur en vérifie les liens chaque jour.
 COPY data/catalog.json ./data/catalog.json
 
+# La base SQLite (comptes, statistiques, scores) vit hors de l'image, dans un volume monté sur /app/db.
+ENV FLASHBACK_DB=/app/db/flashback.db
+RUN mkdir -p /app/db && chown node:node /app/db
+VOLUME /app/db
+
 USER node
 EXPOSE 3000
-CMD ["node", "dist/index.js"]
+CMD ["node", "--disable-warning=ExperimentalWarning", "dist/index.js"]
