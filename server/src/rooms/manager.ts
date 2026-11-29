@@ -3,7 +3,7 @@ import type { Catalog } from "../catalog/store.js";
 import { AVATAR_COUNT, GameError, MAX_PLAYERS } from "../game/types.js";
 import { CONTROL_MESSAGE_TYPES, parseClientMessage, ROOM_CODE_LENGTH, type ErrorCode } from "../net/protocol.js";
 import { campaignLevel } from "../game/campaign.js";
-import { Room, type Connection, type SoloRoomOptions } from "./room.js";
+import { Room, type Connection, type SetTimer, type SoloRoomOptions } from "./room.js";
 
 /** Sans I, O, 0 et 1 : un code lu sur une télé ne doit pas prêter à confusion. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -28,6 +28,8 @@ export interface RoomManagerOptions {
   onError?: (error: unknown) => void;
   /** Appelé à chaque lancement de partie (rejouer compris), pour le journal du serveur. */
   onGameStart?: (room: Room) => void;
+  /** Minuteur de la suite automatique (setTimeout par défaut ; un faux dans les tests). */
+  setTimer?: SetTimer;
 }
 
 export interface RoomInfo {
@@ -59,7 +61,7 @@ export class RoomManager {
     do {
       code = Array.from({ length: ROOM_CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
     } while (this.rooms.has(code));
-    const room = new Room(code, this.options.catalog, this.now, this.options.rng, solo, this.options.onGameStart);
+    const room = new Room(code, this.options.catalog, this.now, this.options.rng, solo, this.options.onGameStart, this.options.setTimer);
     this.rooms.set(code, room);
     return room;
   }
@@ -93,6 +95,7 @@ export class RoomManager {
     for (const [code, room] of this.rooms) {
       if (room.isIdle(this.ttlMs)) {
         this.rooms.delete(code);
+        room.close(); // personne à prévenir, mais une suite programmée est annulée
         removed++;
       }
     }

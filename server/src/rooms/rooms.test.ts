@@ -42,10 +42,28 @@ const catalog = new Catalog([
 
 let clock = 0;
 let manager: RoomManager;
+/** Faux minuteur réglé sur `clock` : rien ne part tant que `elapse` ne fait pas avancer l'horloge. */
+let timers: { at: number; fn: () => void; cancelled: boolean }[] = [];
 beforeEach(() => {
   clock = 0;
-  manager = new RoomManager({ catalog, now: () => clock, rng: () => 0.999999, ttlMs: 1000, maxRooms: 3, onError: (e) => { throw e; } });
+  timers = [];
+  const setTimer = (fn: () => void, ms: number) => {
+    const timer = { at: clock + ms, fn, cancelled: false };
+    timers.push(timer);
+    return () => (timer.cancelled = true);
+  };
+  manager = new RoomManager({ catalog, now: () => clock, rng: () => 0.999999, ttlMs: 1000, maxRooms: 3, setTimer, onError: (e) => { throw e; } });
 });
+
+/** Avance l'horloge de `ms` et déclenche les minuteurs échus, dans l'ordre. */
+function elapse(ms: number) {
+  clock += ms;
+  for (const timer of [...timers].sort((a, b) => a.at - b.at)) {
+    if (timer.cancelled || timer.at > clock) continue;
+    timer.cancelled = true;
+    timer.fn();
+  }
+}
 
 function client(): { conn: FakeConn; session: Session; send: (m: ClientMessage | string) => void } {
   const conn = new FakeConn();
@@ -690,6 +708,102 @@ describe("nettoyage des salles", () => {
   });
 });
 
+describe("suite automatique", () => {
+  it("est activée par défaut et avance 5 s après la révélation, sans personne", () => {
+    const { host, ana, ben } = started();
+    assert.equal(host.conn.view().autoAdvance, true);
+    assert.equal(host.conn.view().autoAdvanceIn, null, "rien pendant l'écoute et le placement");
+    ana.send({ type: "player:place", position: 0 });
+    assert.equal(host.conn.view().autoAdvanceIn, 5000);
+    elapse(4999);
+    assert.equal(host.conn.view().phase, "reveal");
+    elapse(1);
+    assert.equal(host.conn.view().phase, "awaiting-placement");
+    assert.equal(host.conn.view().activePlayerId, ben.conn.last("session").playerId);
+    assert.equal(ben.conn.view().phase, "awaiting-placement", "les joueurs reçoivent la suite");
+  });
+
+  it("laisse au récapitulatif un délai qui dépend du nombre de joueurs", () => {
+    const { host, ana, ben } = started();
+    ana.send({ type: "player:place", position: 0 });
+    elapse(5000);
+    ben.send({ type: "player:place", position: 0 });
+    elapse(5000);
+    assert.equal(host.conn.view().phase, "round-recap");
+    assert.equal(host.conn.view().autoAdvanceIn, 10_000, "6 s + 2 s par joueur");
+    elapse(9999);
+    assert.equal(host.conn.view().phase, "round-recap");
+    elapse(1);
+    assert.equal(host.conn.view().phase, "awaiting-placement");
+  });
+
+  it("ne relance pas le délai à chaque diffusion de la même phase, et décompte", () => {
+    const { host, ana, ben } = started();
+    ana.send({ type: "player:place", position: 0 });
+    elapse(3000);
+    ben.session.disconnect(); // une déconnexion diffuse l'état
+    assert.equal(host.conn.view().autoAdvanceIn, 2000);
+    elapse(2000);
+    assert.equal(host.conn.view().phase, "awaiting-placement");
+  });
+
+  it("s'efface devant « Continuer » à la main : pas de second avancement", () => {
+    const { host, ana, ben } = started();
+    ana.send({ type: "player:place", position: 0 });
+    elapse(1000);
+    host.send({ type: "host:advance", from: "reveal" });
+    assert.equal(host.conn.view().activePlayerId, ben.conn.last("session").playerId);
+    ben.send({ type: "player:place", position: 0 });
+    elapse(4000); // l'ancien minuteur (révélation d'Ana) aurait sonné ici
+    assert.equal(host.conn.view().phase, "reveal", "la révélation de Ben a son propre délai");
+    elapse(1000);
+    assert.equal(host.conn.view().phase, "round-recap");
+  });
+
+  it("se coupe et se réactive (salon ou en partie), et le réglage est gardé quand on rejoue", () => {
+    const { host, ana } = lobby();
+    ana.send({ type: "host:setAutoAdvance", enabled: false }); // le chef aussi
+    assert.equal(host.conn.view().autoAdvance, false);
+    host.send({ type: "host:setCategories", categories: ["fr"] });
+    host.send({ type: "host:start" });
+    ana.send({ type: "player:place", position: 0 });
+    assert.equal(host.conn.view().autoAdvanceIn, null);
+    elapse(60_000);
+    assert.equal(host.conn.view().phase, "reveal");
+    host.send({ type: "host:setAutoAdvance", enabled: true });
+    assert.equal(host.conn.view().autoAdvanceIn, 5000, "réactivée pendant une révélation : le délai part de là");
+    host.send({ type: "host:setAutoAdvance", enabled: false });
+    elapse(5000);
+    assert.equal(host.conn.view().phase, "reveal", "coupée : la suite programmée est annulée");
+  });
+
+  it("n'est réservée qu'à l'hôte et au chef de partie", () => {
+    const { host, ben } = lobby();
+    ben.send({ type: "host:setAutoAdvance", enabled: false });
+    assert.equal(ben.conn.last("error").code, "not-allowed");
+    assert.equal(host.conn.view().autoAdvance, true);
+  });
+
+  it("ne s'applique jamais au solo", () => {
+    const me = client();
+    me.send({ type: "solo:create", name: "Ana", avatar: 3, level: null });
+    me.send({ type: "host:start" });
+    assert.equal(me.conn.view().autoAdvance, false);
+    me.send({ type: "player:play" });
+    me.send({ type: "player:place", position: 0 });
+    assert.equal(me.conn.view().autoAdvanceIn, null);
+    elapse(60_000);
+    assert.equal(me.conn.view().phase, "reveal");
+  });
+
+  it("est annulée quand l'hôte ferme la salle", () => {
+    const { host, ana } = started();
+    ana.send({ type: "player:place", position: 0 });
+    host.send({ type: "host:close" });
+    assert.equal(timers.every((t) => t.cancelled), true);
+  });
+});
+
 describe("solo", () => {
   function solo(level: string | null) {
     const me = client();
@@ -763,6 +877,8 @@ describe("parseClientMessage", () => {
     assert.deepEqual(parseClientMessage('{"type":"host:setCategories","categories":["fr"]}'), { type: "host:setCategories", categories: ["fr"] });
     assert.deepEqual(parseClientMessage('{"type":"host:setCardsToWin","cardsToWin":5}'), { type: "host:setCardsToWin", cardsToWin: 5 });
     assert.deepEqual(parseClientMessage('{"type":"host:setCommentator","enabled":false}'), { type: "host:setCommentator", enabled: false });
+    assert.deepEqual(parseClientMessage('{"type":"host:setAutoAdvance","enabled":true}'), { type: "host:setAutoAdvance", enabled: true });
+    assert.equal(parseClientMessage('{"type":"host:setAutoAdvance"}'), null);
     assert.deepEqual(parseClientMessage('{"type":"host:extract","position":1.5,"duration":29.9,"playing":true}'), { type: "host:extract", position: 1.5, duration: 29.9, playing: true });
     assert.deepEqual(parseClientMessage('{"type":"solo:create","name":"Ana","avatar":2,"level":null}'), { type: "solo:create", name: "Ana", avatar: 2, level: null });
     assert.deepEqual(parseClientMessage('{"type":"solo:create","name":"Ana","avatar":2,"level":"pop"}'), { type: "solo:create", name: "Ana", avatar: 2, level: "pop" });

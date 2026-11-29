@@ -8,11 +8,19 @@ import type { Phase, SoloState } from "../game/types.js";
 
 export const ROOM_CODE_LENGTH = 6;
 
+/** Suite automatique : délai après une révélation. */
+export const AUTO_ADVANCE_REVEAL_MS = 5000;
+/** Suite automatique : délai du récapitulatif, plus long avec plus de frises à regarder (30 s au plus). */
+export function autoAdvanceRecapMs(playerCount: number): number {
+  return Math.min(30_000, 6000 + 2000 * playerCount);
+}
+
 /** Messages de contrôle de la partie : l'écran hôte ou le chef de partie peuvent les envoyer. */
 export const CONTROL_MESSAGE_TYPES = [
   "host:setCategories",
   "host:setCardsToWin",
   "host:setCommentator",
+  "host:setAutoAdvance",
   "host:start",
   "host:advance",
   "host:skipTurn",
@@ -37,6 +45,8 @@ export type ClientMessage =
   | { type: "host:setCardsToWin"; cardsToWin: number }
   /** Commentateur de l'écran hôte (voix enregistrées), activé ou non ; uniquement dans le salon. */
   | { type: "host:setCommentator"; enabled: boolean }
+  /** Suite automatique après la révélation et le récapitulatif (activée par défaut), à tout moment. */
+  | { type: "host:setAutoAdvance"; enabled: boolean }
   | { type: "host:start" }
   /** `from` = phase que l'hôte croit quitter : un message en double (double clic) est ignoré. */
   | { type: "host:advance"; from: Phase }
@@ -115,6 +125,13 @@ export interface GameView {
   cardsToWin: number;
   /** L'écran hôte fait parler le commentateur (bêta, réglé dans le salon, faux par défaut). */
   commentator: boolean;
+  /**
+   * La partie avance seule après chaque révélation et chaque récapitulatif (réglé dans le salon,
+   * activé par défaut ; jamais en solo).
+   */
+  autoAdvance: boolean;
+  /** Millisecondes avant la suite automatique, à l'instant de l'envoi de la vue ; null s'il n'y en a pas. */
+  autoAdvanceIn: number | null;
   /** Catégories choisies par l'hôte (aucune : tout le catalogue). */
   categories: string[];
   /** Toutes les catégories avec leur nombre de titres (pour l'écran de sélection). */
@@ -207,7 +224,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     case "host:setCardsToWin":
       return Number.isInteger(m.cardsToWin) ? { type: "host:setCardsToWin", cardsToWin: m.cardsToWin as number } : null;
     case "host:setCommentator":
-      return typeof m.enabled === "boolean" ? { type: "host:setCommentator", enabled: m.enabled } : null;
+    case "host:setAutoAdvance":
+      return typeof m.enabled === "boolean" ? { type: m.type, enabled: m.enabled } : null;
     case "host:extract": {
       const ok = (v: unknown, max: number): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max;
       return ok(m.position, 600) && ok(m.duration, 600) && typeof m.playing === "boolean"

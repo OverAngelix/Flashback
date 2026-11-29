@@ -3,7 +3,7 @@ import type { Catalog } from "../catalog/store.js";
 import type { CampaignLevel } from "../game/campaign.js";
 import { Game } from "../game/game.js";
 import { GameError } from "../game/types.js";
-import type { ClientMessage, ExtractView, ServerMessage } from "../net/protocol.js";
+import { AUTO_ADVANCE_REVEAL_MS, autoAdvanceRecapMs, type ClientMessage, type ExtractView, type ServerMessage } from "../net/protocol.js";
 import { buildView } from "../net/view.js";
 
 /** Un canal vers un client (WebSocket en production, faux canal dans les tests). */
@@ -14,6 +14,15 @@ export interface Connection {
 
 type HostMessage = Extract<ClientMessage, { type: `host:${string}` }>;
 type PlayerMessage = Extract<ClientMessage, { type: `player:${string}` }>;
+
+/** Programme `fn` dans `ms` millisecondes ; renvoie l'annulation (remplacé par un faux dans les tests). */
+export type SetTimer = (fn: () => void, ms: number) => () => void;
+
+const realTimer: SetTimer = (fn, ms) => {
+  const timer = setTimeout(fn, ms);
+  timer.unref?.(); // une suite programmée ne doit pas retenir le processus
+  return () => clearTimeout(timer);
+};
 
 /** Salle solo : `level` = niveau de campagne (catégories et objectif imposés), null en partie libre. */
 export interface SoloRoomOptions {
@@ -36,6 +45,10 @@ export class Room {
   private categories: string[];
   /** Commentateur de l'écran hôte (bêta, coupé par défaut) : un réglage de la salle, gardé quand on rejoue. */
   private commentator = false;
+  /** Suite automatique (activée par défaut, réglage de la salle gardé quand on rejoue). */
+  private autoAdvance = true;
+  /** Suite automatique programmée : `key` identifie la phase visée, `at` l'échéance (horloge de la salle). */
+  private auto: { key: string; at: number; cancel: () => void } | null = null;
   readonly solo: boolean;
   readonly level: CampaignLevel | null;
   /** Chef de partie, voir updateLeader. */
@@ -54,6 +67,7 @@ export class Room {
     solo?: SoloRoomOptions,
     /** Appelé à chaque lancement de partie (journal du serveur). */
     private readonly onStart?: (room: Room) => void,
+    private readonly setTimer: SetTimer = realTimer,
   ) {
     this.solo = !!solo;
     this.level = solo?.level ?? null;
@@ -165,6 +179,10 @@ export class Room {
         if (this.game.phase !== "lobby") throw new GameError("La partie a déjà commencé.");
         this.commentator = message.enabled;
         break;
+      case "host:setAutoAdvance":
+        // À tout moment : la coupure annule la suite programmée (voir scheduleAutoAdvance).
+        this.autoAdvance = message.enabled;
+        break;
       case "host:start":
         this.start();
         break;
@@ -256,6 +274,8 @@ export class Room {
 
   /** Fin de la salle : chaque joueur est prévenu, toutes les connexions sont fermées. */
   close(): void {
+    this.auto?.cancel();
+    this.auto = null;
     const players = [...this.playerConns.values()];
     const host = this.hostConn;
     this.playerConns.clear();
@@ -284,9 +304,46 @@ export class Room {
     return { position, duration: e.duration, playing: e.playing && position < e.duration };
   }
 
+  /** Délai de la suite automatique dans la phase en cours, null s'il n'y en a pas. */
+  private autoAdvanceDelay(): number | null {
+    if (!this.autoAdvance || this.solo) return null;
+    if (this.game.phase === "reveal") return AUTO_ADVANCE_REVEAL_MS;
+    if (this.game.phase === "round-recap") return autoAdvanceRecapMs(this.game.players.length);
+    return null;
+  }
+
+  /**
+   * Suite automatique : à l'entrée d'une révélation ou d'un récapitulatif, la partie avancera seule
+   * après le délai. Appelée à chaque diffusion ; une diffusion dans la même phase (reconnexion, groove…)
+   * ne relance pas le minuteur, un changement de phase (« Continuer » à la main, départ) l'annule.
+   */
+  private scheduleAutoAdvance(): void {
+    const delay = this.autoAdvanceDelay();
+    const g = this.game;
+    const key = delay === null ? null : `${g.phase}:${g.round}:${g.activePlayer?.id ?? ""}:${g.lastResult?.track.id ?? ""}`;
+    if (key === (this.auto?.key ?? null)) return;
+    this.auto?.cancel();
+    this.auto = null;
+    if (key === null || delay === null) return;
+    const from = g.phase;
+    const cancel = this.setTimer(() => {
+      if (this.auto?.key !== key) return;
+      this.auto = null;
+      if (this.game.phase !== from) return;
+      try {
+        this.game.advance();
+        this.broadcast();
+      } catch {
+        // Hors d'un échange avec un client, personne à prévenir : la partie reste où elle est.
+      }
+    }, delay);
+    this.auto = { key, at: this.clock() + delay, cancel };
+  }
+
   /** Envoie l'état courant à l'hôte et à chaque joueur connecté. */
   broadcast(): void {
     this.updateLeader();
+    this.scheduleAutoAdvance();
     const view = buildView(this.game, {
       code: this.code,
       categories: this.categories,
@@ -294,6 +351,8 @@ export class Room {
       connectedPlayerIds: new Set(this.playerConns.keys()),
       leaderId: this.leaderId,
       commentator: this.commentator,
+      autoAdvance: this.autoAdvance && !this.solo,
+      autoAdvanceIn: this.auto ? Math.max(0, this.auto.at - this.clock()) : null,
       level: this.level?.id ?? null,
       extract: this.extractView(),
     });

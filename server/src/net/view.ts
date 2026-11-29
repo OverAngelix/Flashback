@@ -20,6 +20,9 @@ export interface ViewContext {
   connectedPlayerIds: ReadonlySet<string>;
   leaderId: string | null;
   commentator: boolean;
+  autoAdvance: boolean;
+  /** Délai restant avant la suite automatique (voir `Room.scheduleAutoAdvance`). */
+  autoAdvanceIn: number | null;
   /** Niveau de campagne d'une partie solo. */
   level?: string | null;
   /** Extrait en cours sur l'écran hôte (voir `Room.extractView`). */
@@ -37,6 +40,8 @@ export function buildView(game: Game, ctx: ViewContext): GameView {
     round: game.round,
     cardsToWin: game.cardsToWin,
     commentator: ctx.commentator,
+    autoAdvance: ctx.autoAdvance,
+    autoAdvanceIn: ctx.autoAdvanceIn,
     categories: ctx.categories,
     availableCategories: ctx.availableCategories,
     trackCount: game.remainingTracks,
