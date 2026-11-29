@@ -310,6 +310,9 @@ try {
   ok("Ben : arrivé par le QR code, aucun code à saisir ; l'avatar d'Ana est grisé");
   await ben.type(sel("name-input") + " input", "Ben");
   await ben.click(sel("avatar-1"));
+  // Après un geste (frappe, clic), la musique pourrait démarrer : une manette reste muette dès le formulaire.
+  await sleep(300);
+  if (await ben.evaluate(() => window.__menuMusic?.state().playing)) throw new Error("la manette ne devrait pas jouer la musique de menu sur le formulaire pour rejoindre");
   await ben.click(sel("join"));
   await ben.waitForFunction(() => document.body.innerText.includes("En attente du lancement"));
   await painted(ben, sel("wait"), "salon de Ben");
