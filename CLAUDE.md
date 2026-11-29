@@ -28,7 +28,7 @@ npm run build               # tsc vers dist/ (sans les tests), puis npm start
 npm test                    # node:test via tsx ; un seul fichier : npx tsx --test src/game/game.test.ts
 npm run catalog:build       # iTunes -> data/catalog.json (incrémental ; -- --refresh pour tout refaire)
 npm run catalog:check       # vérifie les liens Apple (HEAD), renouvelle les morts via lookup -> data/catalog.json
-npm run catalog:verify      # recoupe les années avec MusicBrainz -> data/year-report.json
+npm run catalog:verify      # recoupe les années avec MusicBrainz -> data/year-report.json (écrit à chaque titre, reprend où il s'était arrêté ; -- --refresh pour tout refaire, -- --manual pour inclure les années vérifiées à la main)
 ```
 
 Depuis `client/` (Vite, Vue 3, Vuetify 4) :
@@ -122,7 +122,7 @@ Pièges connus :
 
 - La date iTunes est celle du fichier trouvé, pas de l'œuvre : remaster, compilation, remix donnent des années fausses. Le script prend la sortie la plus ancienne parmi les résultats retenus et écarte live, remix, karaoké, hommages (regex `ALT_VERSION` dans `build-catalog.ts`), mais des erreurs subsistent (ex. 1948 pour « Rock Around the Clock », 1995 pour « Sous le vent »). Toute année `yearSource: "itunes"` est non vérifiée.
 - Dans `year-report.json`, seul le statut `earlier` est un signal. `later` désigne en général une autre version de l'enregistrement dans MusicBrainz et ne prouve rien.
-- iTunes limite à environ 20 requêtes par minute ; le script attend 3,2 s entre deux appels. MusicBrainz tolère 1 requête par seconde.
+- iTunes limite à environ 20 requêtes par minute ; le script attend 3,2 s entre deux appels. MusicBrainz tolère 1 requête par seconde et répond 503 au-delà, parfois longtemps : `verify-years.ts` allonge alors son délai tout seul (jusqu'à 10 s) et laisse un titre sans réponse pour la relance suivante. Son en-tête `User-Agent` ne contient volontairement aucun moyen de contact.
 - iTunes renvoie souvent des variantes (remix, a cappella, réenregistrement « 2024 Version », « Sped Up », « Spanglish »…) et des compilations aux dates absurdes (1900, 1949). `ALT_VERSION` couvre l'anglais et le français, et `altParenthetical` refuse toute parenthèse qui parle de version, mix ou edit sauf celles de `BENIGN_VERSION`. Après un `catalog:build`, regarder `match.trackName` des nouveaux titres. Pour forcer une nouvelle recherche, retirer l'entrée de `catalog.json` (en gardant son année si elle est `manual`). Si la recherche s'obstine sur une mauvaise version, imposer le titre dans la liste source : `"Titre - Artiste | genres | itunes:<trackId>"` (recherche `lookup`).
 - L'année retenue est celle de la sortie originale, pas celle où le titre a cartonné.
 - Certains tubes n'existent pas dans l'API de recherche (Bad Bunny, NTM, Booba, PNL, beaucoup de rap français) mais sont dans la fiche de l'artiste : `search?entity=musicArtist&term=<artiste>` donne `artistId`, puis `lookup?id=<artistId>&entity=song&limit=200&country=FR` liste ses titres ; imposer ensuite `| itunes:<trackId>`. Un `itunes:` imposé est cherché dans la boutique de l'origine, puis US et FR : un identifiant vu seulement dans une autre boutique (IT…) échoue.
