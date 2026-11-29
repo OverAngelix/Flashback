@@ -1,6 +1,6 @@
 # 10 · Solo (partie libre et campagne)
 
-Statut : Terminé (à valider sur appareils)
+Statut : Terminé (validé sur appareils)
 
 Jouer seul, sur un seul appareil (PC ou téléphone), qui est à la fois l'écran (il joue l'extrait) et la manette. Deux façons de jouer, depuis la boîte « Solo » du menu (`/solo`) :
 

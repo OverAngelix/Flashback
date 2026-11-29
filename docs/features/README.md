@@ -12,12 +12,12 @@ Pour comprendre le jeu dans son ensemble avant d'entrer dans le détail : [vue-d
 | 02 | Catégories et sélection | En cours | [02-categories.md](02-categories.md) |
 | 03 | Moteur de jeu (règles Hitster) | Terminé | [03-moteur-de-jeu.md](03-moteur-de-jeu.md) |
 | 04 | Salles et temps réel | Terminé (hors limite de débit) | [04-salles-temps-reel.md](04-salles-temps-reel.md) |
-| 05 | Mode local (style Jackbox) | En cours | [05-mode-local.md](05-mode-local.md) |
+| 05 | Mode local (style Jackbox) | En cours (reste : cartes gagnées en évidence) | [05-mode-local.md](05-mode-local.md) |
 | 06 | Mode en ligne | V2 | [06-mode-en-ligne.md](06-mode-en-ligne.md) |
-| 07 | Interface et identité visuelle | Terminé (à valider sur appareils) | [07-interface.md](07-interface.md) |
+| 07 | Interface et identité visuelle | Terminé (validé sur appareils) | [07-interface.md](07-interface.md) |
 | 08 | Déploiement sur le VPS | Terminé | [08-deploiement.md](08-deploiement.md) |
 | 09 | Groove (jouer pendant le tour des autres) | Terminé | [09-groove.md](09-groove.md) |
-| 10 | Solo (partie libre et campagne) | Terminé (à valider sur appareils) | [10-solo.md](10-solo.md) |
+| 10 | Solo (partie libre et campagne) | Terminé (validé sur appareils) | [10-solo.md](10-solo.md) |
 | 11 | Commentateur (écran hôte) | Bêta (voix provisoires) | [11-commentateur.md](11-commentateur.md) |
 
 Statuts : À faire · En cours · Terminé · V2 (reporté).

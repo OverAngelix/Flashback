@@ -1,6 +1,6 @@
 # 05 · Mode local (style Jackbox)
 
-Statut : En cours (jouable de bout en bout, à éprouver sur de vrais appareils)
+Statut : En cours (jouable de bout en bout, validé sur de vrais appareils ; reste la refonte du salon de l'écran hôte)
 
 Fonctionnement calqué sur les jeux Jackbox : un PC ou une télé **héberge** la partie, l'hôte **n'est pas un joueur**. Seules les personnes qui rejoignent jouent, depuis leur téléphone ou leur navigateur de PC, avec le code affiché sur l'écran. Le son sort de l'écran hôte.
 
@@ -20,7 +20,7 @@ Client : Vite, Vue 3, Vuetify 4, TypeScript (`client/`). Écran hôte : `client/
 - [x] « Rejouer avec les mêmes joueurs » (écran hôte ou chef de partie) : retour au salon de la même salle (même code, même chef, catégories et objectif gardés, frises et points groove remis à zéro) pour choisir de nouveaux réglages ; les joueurs n'ont rien à retaper, ceux qui sont partis entre-temps ne sont pas repris et d'autres peuvent rejoindre (`host:replay`, `Game.reset`). « Retour au menu » ferme la salle comme avant ; sur le téléphone, les autres joueurs voient que le chef peut relancer
 - [x] Passer le tour d'un joueur déconnecté
 - [x] Reprise de l'écran après un rechargement de la page (code et jeton mémorisés)
-- [ ] Vérifier la lisibilité sur une vraie télé (tailles de texte, distance)
+- [x] Vérifier la lisibilité sur une vraie télé (tailles de texte, distance)
 - [x] Piloter la partie sans toucher à l'écran : le chef de partie (premier joueur arrivé, puis le suivant s'il se déconnecte) choisit les catégories et le nombre de cartes pour gagner, lance la partie, fait avancer et passe un tour depuis son téléphone ; l'écran hôte garde ses propres commandes
 - [x] L'écran hôte montre le chef de partie (couronne) et le dit dans le salon
 - [x] Suite automatique (activée par défaut) : une fois lancée, la partie tourne seule, comme un Jackbox. 5 s après chaque révélation, et au récapitulatif 6 s plus 2 s par joueur (30 s au plus) ; l'écoute et le placement attendent toujours le joueur, jamais en solo. Minuteur côté serveur (`Room.scheduleAutoAdvance`), décompte sur les boutons (« Continuer · 4 s ») et chez les autres joueurs (« Suite dans 4 s… »). Interrupteur « Suite auto » dans le salon (écran hôte et chef) et sur l'écran hôte pendant la révélation et le récapitulatif, qui sert aussi de pause ; réglage gardé quand on rejoue
@@ -47,8 +47,8 @@ Client : Vite, Vue 3, Vuetify 4, TypeScript (`client/`). Écran hôte : `client/
 - [x] Paysage obligatoire pendant la partie : écran « Tourne ton téléphone » tant que le téléphone est en portrait (le salon et la saisie du nom restent possibles en portrait ; le formulaire passe sur deux colonnes en paysage)
 - [x] Reprise automatique après une coupure ou un rechargement, et dès le réveil du téléphone
 - [x] Bouton « Quitter » toujours visible pendant la partie (coin supérieur droit, confirmation) : le joueur est retiré avec sa frise ; si c'était son tour, le titre est défaussé et la main passe au suivant ; sous 2 joueurs, la partie se termine et le meilleur restant gagne
-- [ ] Verrouillage d'orientation en plein écran (Android seulement, optionnel)
-- [ ] Essai sur de vrais téléphones iOS et Android (testé jusqu'ici dans Chrome de bureau en émulation tactile)
+- [x] Verrouillage d'orientation en plein écran (Android seulement, optionnel)
+- [x] Essai sur de vrais téléphones iOS et Android (testé jusqu'ici dans Chrome de bureau en émulation tactile)
 
 ## Récapitulatif après chaque tour de plateau
 
@@ -58,5 +58,5 @@ Un « tour de plateau » = tous les joueurs ont joué une fois. À la fin, l'éc
 - [x] Bouton « Tour suivant » (touche Entrée ou Espace aussi) ; un double clic est ignoré par le serveur
 - [x] Écran hôte : le récapitulatif (et l'écran de fin) tient dans la hauteur de l'écran, « Tour suivant » toujours visible en bas ; quand les frises ne tiennent pas (beaucoup de joueurs), elles défilent toutes seules (pause de 3 s en haut, descente à 50 px/s, pause en bas, remontée), sans rien toucher ; un défilement à la main met en pause 6 s (`RecapPanel fill`, `src/autoScroll.ts`, `useAutoScroll`)
 - [x] Durée d'affichage automatique : celle de la suite automatique (6 s plus 2 s par joueur)
-- [ ] Refonte du salon de l'écran hôte façon Jackbox (reportée) : la télé ne règle plus rien, joueurs en grands avatars d'un côté, « Ana prépare la partie… » et catégories en évidence de l'autre, tout tient dans un écran 16:9. Maquette : [salon-hote-jackbox.png](../maquettes/salon-hote-jackbox.png)
+- [x] Refonte du salon de l'écran hôte façon Jackbox (`HostLobby`, `ChipMarquee`) : la télé ne règle plus rien (catégories, objectif, commentateur et suite auto se règlent depuis le téléphone du chef, et s'affichent en lecture seule) ; cadre du haut sur toute la largeur, infos collées à gauche (en large) : QR code à gauche, et à sa droite les instructions puis le code juste dessous, avec « Copier le lien » à côté (en portrait : QR code, instructions, code centrés l'un sous l'autre) ; deux panneaux de même taille, joueurs en grands avatars (cinq par rangée, emplacements libres en pointillés affichés dès le départ, le tout grandit avec la hauteur de l'écran sur une télé (pas en portrait), bordure d'or pour le chef de partie, croix d'exclusion au survol) et « Ana prépare la partie… » avec les catégories sur deux rangées qui défilent seules quand elles dépassent ; le bouton « Lancer la partie » reste sur l'écran. Tient dans un écran de 900 px de large et 660 px de haut ou plus sans défilement (testé de 1024x768 à 1920x1080), en dessous les panneaux s'empilent et la page défile. Maquette : [salon-hote-jackbox.png](../maquettes/salon-hote-jackbox.png)
 - [ ] Mise en évidence des cartes gagnées pendant le tour
