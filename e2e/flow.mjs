@@ -241,7 +241,7 @@ try {
   if (!(await host.evaluate(() => window.__menuMusic.state().playing))) throw new Error("la musique de menu devrait continuer dans le salon de l'écran hôte");
   ok("musique de menu : continue dans le salon de l'écran hôte");
   await painted(host, sel("room-code"), "code de la salle");
-  await assertFits(host, "salon de l'écran hôte");
+  await assertFits(host, "salon de l'écran hôte", { vertical: true });
   const code = await text(host, sel("room-code"));
   if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) throw new Error("code invalide: " + code);
   ok(`hôte : salle créée, code ${code}`);
@@ -322,31 +322,33 @@ try {
   // Le chef de partie (Ana) règle les catégories et lance depuis son téléphone ; Ben n'a pas ces commandes.
   if (await ben.$(sel("leader-start"))) throw new Error("Ben ne devrait pas voir les commandes du chef");
   await ana.click(sel("leader-category-fr"));
-  await host.waitForFunction(() => document.querySelector('[data-testid="category-fr"]')?.getAttribute("aria-pressed") === "true");
+  await host.waitForFunction(() => document.querySelector('[data-testid="lobby-categories"]')?.innerText.includes("Français"));
   // Objectif : 10 cartes par défaut, Ana le passe à 5 ; l'écran hôte et Ben suivent.
   if ((await ana.$eval(sel("leader-goal-10"), (e) => e.getAttribute("aria-checked"))) !== "true") throw new Error("l'objectif par défaut devrait être 10 cartes");
   await ana.click(sel("leader-goal-5"));
-  await host.waitForFunction(() => document.querySelector('[data-testid="goal-5"]')?.getAttribute("aria-checked") === "true");
+  await host.waitForFunction(() => document.querySelector('[data-testid="info-goal"]')?.innerText.includes("5 cartes"));
   await ben.waitForFunction(() => document.querySelector('[data-testid="goal-info"]')?.innerText.includes("5 cartes"));
   await painted(ana, sel("leader-goal-5"), "objectif du chef");
   await shot(ana, "02c-ana-leader-lobby");
   ok("Ana (chef) : règle l'objectif à 5 cartes ; l'écran hôte et Ben l'affichent");
   // Commentateur (bêta) : coupé par défaut ; le chef l'active, le coupe puis le réactive, l'écran hôte suit.
+  // L'écran hôte n'a plus d'interrupteur : il affiche l'état (data-on) ; le téléphone du chef garde les interrupteurs.
+  const hostOn = (id) => host.$eval(sel(id), (e) => e.getAttribute("data-on") === "true");
   const commentatorOn = (page, id) => page.$eval(sel(id), (e) => e.getAttribute("aria-checked") === "true");
-  if ((await commentatorOn(host, "commentator")) || (await commentatorOn(ana, "leader-commentator"))) throw new Error("le commentateur devrait être coupé par défaut");
-  if (!(await text(host, sel("commentator"))).includes("Bêta")) throw new Error("l'interrupteur du commentateur devrait porter « Bêta »");
+  if ((await hostOn("info-commentator")) || (await commentatorOn(ana, "leader-commentator"))) throw new Error("le commentateur devrait être coupé par défaut");
+  if (!(await text(ana, sel("leader-commentator"))).includes("Bêta")) throw new Error("l'interrupteur du commentateur devrait porter « Bêta »");
   for (const want of ["true", "false", "true"]) {
     await ana.click(sel("leader-commentator"));
-    await host.waitForFunction((w) => document.querySelector('[data-testid="commentator"]').getAttribute("aria-checked") === w, {}, want);
+    await host.waitForFunction((w) => document.querySelector('[data-testid="info-commentator"]').getAttribute("data-on") === w, {}, want);
   }
   const voiceFile = await fetch(BASE + "/commentator/start-1.m4a");
   if (voiceFile.status !== 200 || !/audio/.test(voiceFile.headers.get("content-type") ?? "")) throw new Error(`voix du commentateur non servie : ${voiceFile.status} ${voiceFile.headers.get("content-type")}`);
   ok("commentateur : marqué « Bêta », coupé par défaut, activé, coupé puis réactivé par le chef ; l'écran hôte suit");
   // Suite automatique : activée par défaut. Le chef la coupe pour la suite du test (les vérifications
   // de la révélation prennent plus de 5 s) ; l'écran hôte la réactivera pendant le tour de Ben.
-  if (!(await commentatorOn(host, "auto-advance")) || !(await commentatorOn(ana, "leader-auto-advance"))) throw new Error("la suite automatique devrait être activée par défaut");
+  if (!(await hostOn("info-auto-advance")) || !(await commentatorOn(ana, "leader-auto-advance"))) throw new Error("la suite automatique devrait être activée par défaut");
   await ana.click(sel("leader-auto-advance"));
-  await host.waitForFunction(() => document.querySelector('[data-testid="auto-advance"]').getAttribute("aria-checked") === "false");
+  await host.waitForFunction(() => document.querySelector('[data-testid="info-auto-advance"]').getAttribute("data-on") === "false");
   ok("suite automatique : activée par défaut, coupée par le chef ; l'écran hôte suit");
   await shot(host, "03-host-lobby");
   await ana.waitForFunction(() => !document.querySelector('[data-testid="leader-start"]').disabled);
@@ -668,7 +670,7 @@ try {
   if ((await text(host, sel("room-code"))) !== code) throw new Error("« Rejouer » devrait garder le code de la salle");
   const replayText = await host.evaluate(() => document.body.innerText);
   if (!replayText.includes("Joueurs (1)") || !replayText.includes("Ana") || replayText.includes("Ben")) throw new Error("le salon après « Rejouer » devrait contenir Ana seule");
-  if ((await host.$eval(sel("goal-5"), (e) => e.getAttribute("aria-checked"))) !== "true") throw new Error("l'objectif de 5 cartes devrait être gardé");
+  if (!(await text(host, sel("info-goal"))).includes("5cartes")) throw new Error("l'objectif de 5 cartes devrait être gardé");
   await shot(host, "15b-host-replay-lobby");
   ok("hôte : « Rejouer avec les mêmes joueurs » ramène au salon de la même salle, réglages gardés, sans Ben");
 

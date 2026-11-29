@@ -6,13 +6,10 @@ import DiscoBall from "@/components/DiscoBall.vue";
 import AutoAdvanceToggle from "@/components/AutoAdvanceToggle.vue";
 import AvatarBadge from "@/components/AvatarBadge.vue";
 import BrandMark from "@/components/BrandMark.vue";
-import CategoryPicker from "@/components/CategoryPicker.vue";
-import CommentatorToggle from "@/components/CommentatorToggle.vue";
-import GoalPicker from "@/components/GoalPicker.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
-import CopyLinkButton from "@/components/CopyLinkButton.vue";
 import Equalizer from "@/components/Equalizer.vue";
 import ExtractRing from "@/components/ExtractRing.vue";
+import HostLobby from "@/components/HostLobby.vue";
 import MusicLoader from "@/components/MusicLoader.vue";
 import PlayersBar from "@/components/PlayersBar.vue";
 import RecapPanel from "@/components/RecapPanel.vue";
@@ -31,7 +28,7 @@ import { qrDataUrl } from "@/qr";
 
 const router = useRouter();
 const { connection, view, active } = useGame();
-const { chosen, leader, canStart, startBlocker, toggleCategory, clearCategories, setCardsToWin, setCommentator, setAutoAdvance, start, advance, skipTurn, kick, replay } = useControls();
+const { setAutoAdvance, advance, skipTurn, replay } = useControls();
 const revealReady = useRevealDelay();
 /** Secondes avant la suite automatique (révélation, récapitulatif), null si elle est coupée. */
 const autoSeconds = useAutoAdvance();
@@ -154,7 +151,7 @@ watch(turnKey, (key) => {
 </script>
 
 <template>
-  <div class="host" :class="{ fit: fitScreen }" @click="audio.blocked && reactivateSound()">
+  <div class="host" :class="{ fit: fitScreen, lobby: view?.phase === 'lobby' }" @click="audio.blocked && reactivateSound()">
     <header class="top">
       <div class="brand"><BrandMark class="mark" /><span class="display">Flashback</span></div>
       <v-btn v-if="view" icon="mdi-exit-to-app" class="btn-ghost" size="default" title="Mettre fin à la partie" data-testid="host-leave" @click.stop="requestLeave" />
@@ -178,67 +175,8 @@ watch(turnKey, (key) => {
           <div class="muted">Création de la salle…</div>
         </div>
 
-        <!-- Salon -->
-        <section v-else-if="view.phase === 'lobby'" class="h-lobby">
-          <div class="join-panel glass">
-            <div class="code-block">
-              <div class="muted label">Code de la partie</div>
-              <div class="code" data-testid="room-code"><span v-for="(ch, i) in view.code.split('')" :key="i" class="tile display" :style="{ '--i': i }">{{ ch }}</span></div>
-            </div>
-            <div v-if="qr" class="qr-card">
-              <img :src="qr" :data-join-url="qrLink" alt="QR code pour rejoindre la partie" width="176" height="176" data-testid="qr" />
-              <div class="qr-label display">Scanne pour rejoindre</div>
-            </div>
-            <div class="how">
-              <div class="display t-md">Rejoins la partie</div>
-              <p class="muted">
-                Scanne le QR code avec ton téléphone, ou ouvre
-                <span class="grad-text url" data-testid="join-url">{{ joinUrl }}</span>
-                et entre le code.
-              </p>
-              <CopyLinkButton v-if="qrLink" :link="qrLink" class="h-copy" />
-            </div>
-          </div>
-
-          <div class="cols">
-            <div class="panel glass">
-              <h2 class="display t-md">Joueurs ({{ view.players.length }})</h2>
-              <div v-if="view.players.length === 0" class="waiting"><MusicLoader :size="44" /><span class="muted">En attente des premiers joueurs…</span></div>
-              <TransitionGroup name="pop" tag="div" class="players">
-                <div v-for="p in view.players" :key="p.id" class="player" :class="{ off: !p.connected }">
-                  <AvatarBadge :avatar="p.avatar" :size="52" :leader="p.id === view.leaderId" />
-                  <span class="display pname text-truncate">{{ p.name }}</span>
-                  <v-btn icon="mdi-close" size="x-small" class="btn-ghost kick" title="Exclure" @click.stop="kick(p.id)" />
-                </div>
-              </TransitionGroup>
-              <p v-if="leader" class="muted leader-hint">
-                <v-icon icon="mdi-crown" color="warning" size="small" /> {{ leader.name }} est le chef de partie : il peut tout piloter depuis son écran.
-              </p>
-            </div>
-
-            <div class="panel glass">
-              <h2 class="display t-md">Catégories</h2>
-              <CategoryPicker :categories="view.availableCategories" :chosen="chosen" @toggle="toggleCategory" @clear="clearCategories" />
-            </div>
-          </div>
-
-          <div class="start-row glass">
-            <div class="h-launch">
-              <v-btn class="btn-success" size="x-large" prepend-icon="mdi-play" :disabled="!canStart" data-testid="start" @click="start">Lancer la partie</v-btn>
-              <span class="muted small">{{ startBlocker ?? `${view.trackCount} titres dans le paquet` }}</span>
-            </div>
-            <!-- Dans la ligne de lancement plutôt que sous les catégories : le bouton reste visible en 1280x720. -->
-            <div class="h-goal">
-              <span class="display">Cartes pour gagner</span>
-              <GoalPicker :value="view.cardsToWin" @pick="setCardsToWin" />
-            </div>
-            <!-- Empilés en format compact : la ligne de lancement tient sur une ligne en 1280x720. -->
-            <div class="h-settings">
-              <CommentatorToggle :value="view.commentator" compact @toggle="setCommentator" />
-              <AutoAdvanceToggle :value="view.autoAdvance" compact @toggle="setAutoAdvance" />
-            </div>
-          </div>
-        </section>
+        <!-- Salon : la télé ne règle rien, le chef de partie pilote depuis son téléphone -->
+        <HostLobby v-else-if="view.phase === 'lobby'" :view="view" :qr="qr" :qr-link="qrLink" :join-url="joinUrl" />
 
         <!-- Un joueur écoute et place son titre -->
         <section v-else-if="view.phase === 'awaiting-placement' && active" class="turn">
@@ -327,6 +265,20 @@ watch(turnKey, (key) => {
   flex: 1;
   min-height: 0;
 }
+/* Salon sur grand écran : tout tient dans la hauteur, sans défilement ; en dessous, la page défile. */
+@media (min-width: 900px) and (min-height: 660px) {
+  .host.lobby {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: 20px;
+    overflow: hidden;
+  }
+  .lobby .stage {
+    flex: 1;
+    min-height: 0;
+  }
+}
 .top {
   display: flex;
   align-items: center;
@@ -360,169 +312,6 @@ watch(turnKey, (key) => {
   padding: 12vh 0;
 }
 
-/* Salon : informations de la partie, puis deux panneaux séparés, puis le lancement. */
-.h-lobby {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(20px, 4dvh, 40px);
-}
-.join-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px clamp(24px, 3vw, 44px);
-  padding: clamp(16px, 2.2vw, 26px) clamp(18px, 2.6vw, 34px);
-  background: linear-gradient(135deg, rgba(255, 61, 154, 0.22), rgba(124, 92, 255, 0.22));
-  border-color: rgba(255, 255, 255, 0.22);
-}
-.label {
-  margin-bottom: 8px;
-  font-size: 1rem;
-}
-.code {
-  display: flex;
-  gap: clamp(6px, 1vw, 12px);
-}
-.tile {
-  display: grid;
-  place-items: center;
-  width: clamp(40px, 5.2vw, 76px);
-  height: clamp(54px, 6.8vw, 100px);
-  border-radius: 18px;
-  background: #fff;
-  color: #1a1340;
-  font-size: clamp(1.8rem, 4.2vw, 3.6rem);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-  animation: drop 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both;
-  animation-delay: calc(var(--i) * 70ms);
-}
-.qr-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 12px 10px;
-  border-radius: 24px;
-  background: #fff;
-  color: #1a1340;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
-}
-.qr-card img {
-  display: block;
-  border-radius: 10px;
-}
-.qr-label {
-  font-size: 1rem;
-}
-.how {
-  flex: 1;
-  min-width: 240px;
-  max-width: 460px;
-}
-.how p {
-  margin: 6px 0 0;
-  font-size: 1.05rem;
-  line-height: 1.5;
-}
-.h-copy {
-  margin-top: 10px;
-}
-.url {
-  display: block;
-  margin: 2px 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.2rem;
-}
-.cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: clamp(18px, 3vw, 32px);
-  align-items: start;
-}
-.panel {
-  padding: clamp(18px, 2.4vw, 28px);
-}
-.panel h2 {
-  margin: 0 0 16px;
-}
-.players {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.player {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 100%;
-  padding: 8px 8px 8px 12px;
-  border-radius: 999px;
-  background: var(--glass-strong);
-  border: 1px solid var(--border);
-}
-.player.off {
-  opacity: 0.5;
-}
-.pname {
-  font-size: 1.2rem;
-}
-.kick {
-  opacity: 0.6;
-}
-.waiting {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 4px 0 8px;
-}
-.leader-hint {
-  margin: 18px 0 0;
-}
-/* Collée en bas de l'écran : avec trois groupes de catégories, le salon dépasse 720 px de haut. */
-.start-row {
-  position: sticky;
-  bottom: 12px;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  padding: 18px 24px;
-  background: rgba(20, 12, 40, 0.82);
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
-}
-.h-launch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  max-width: 260px;
-  text-align: center;
-}
-.h-settings {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-.small {
-  font-size: 0.85rem;
-}
-.h-goal {
-  display: flex;
-  flex: 0 1 560px;
-  align-items: center;
-  gap: 14px;
-}
-.h-goal > span {
-  flex-shrink: 0;
-  font-size: 1.1rem;
-}
-.h-goal > :last-child {
-  flex: 1;
-}
 .next-row {
   display: flex;
   flex-wrap: wrap;
@@ -583,27 +372,5 @@ watch(turnKey, (key) => {
   display: flex;
   flex-direction: column;
   gap: 22px;
-}
-
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-28px) rotate(-6deg);
-  }
-}
-.pop-enter-active {
-  transition: all 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-.pop-enter-from {
-  opacity: 0;
-  transform: scale(0.5);
-}
-.pop-leave-active {
-  transition: all 0.25s ease;
-  position: absolute;
-}
-.pop-leave-to {
-  opacity: 0;
-  transform: scale(0.7);
 }
 </style>
