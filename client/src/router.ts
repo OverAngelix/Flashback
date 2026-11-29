@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import CampaignView from "@/views/CampaignView.vue";
 import AccountView from "@/views/AccountView.vue";
 import HomeView from "@/views/HomeView.vue";
 import HostView from "@/views/HostView.vue";
@@ -17,6 +18,7 @@ export default createRouter({
     { path: "/play", component: PlayView },
     { path: "/settings", component: SettingsView },
     { path: "/solo", component: SoloView },
+    { path: "/solo/campagne", component: CampaignView },
     { path: "/solo/play", component: SoloPlayView },
     { path: "/compte", component: AccountView },
     { path: "/classement", component: LeaderboardView },

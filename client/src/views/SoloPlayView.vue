@@ -128,8 +128,10 @@ const endTitle = computed(() => {
 
 const askLeave = ref(false);
 function leave() {
+  // Un niveau de campagne ramène à la carte des niveaux, une partie libre au menu solo.
+  const back = level.value ? "/solo/campagne" : "/solo";
   connection.leave();
-  void router.push("/solo");
+  void router.push(back);
 }
 /** Recommence : le même niveau, ou une partie libre avec les mêmes catégories, lancée tout de suite. */
 function replay() {

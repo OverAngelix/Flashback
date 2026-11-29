@@ -1,24 +1,22 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { CAMPAIGN } from "@server/game/campaign";
-import { SOLO_LIVES } from "@server/game/types";
-import LivesBar from "@/components/LivesBar.vue";
-import StarRating from "@/components/StarRating.vue";
+import LeaderboardPreview from "@/components/LeaderboardPreview.vue";
 import { useSoloStart } from "@/composables/useSoloStart";
-import { isUnlocked, useSoloProgress } from "@/soloProgress";
+import { useSoloProgress } from "@/soloProgress";
 
 const progress = useSoloProgress();
 const startSolo = useSoloStart();
 
-const levels = computed(() =>
-  CAMPAIGN.map((level, index) => ({ level, index, stars: progress.stars[level.id] ?? 0, open: isUnlocked(index, progress.stars) })),
-);
-const totalStars = computed(() => levels.value.reduce((sum, l) => sum + l.stars, 0));
+const totalStars = computed(() => CAMPAIGN.reduce((sum, level) => sum + (progress.stars[level.id] ?? 0), 0));
 /** Meilleure frise en partie libre, toutes sélections confondues. */
 const bestRecord = computed(() => Math.max(0, ...Object.values(progress.records)));
 </script>
 
-<!-- Menu solo : la partie libre en haut, puis les niveaux de la campagne. -->
+<!--
+  Menu solo : trois choses distinctes. À gauche, la partie libre (on lance une partie) puis la
+  campagne (ses niveaux ont leur propre page) ; à droite, les scores.
+-->
 <template>
   <div class="s-menu">
     <header class="s-top">
@@ -26,52 +24,36 @@ const bestRecord = computed(() => Math.max(0, ...Object.values(progress.records)
       <h1 class="display t-lg grad-text">Solo</h1>
     </header>
 
-    <section class="s-free glass">
-      <span class="s-ico"><v-icon icon="mdi-infinity" size="34" /></span>
-      <div class="s-free-text">
-        <div class="display t-md">Partie libre</div>
-        <div class="muted">Choisis tes catégories et va le plus loin possible. La partie s'arrête à la troisième erreur.</div>
-        <div class="s-free-meta">
-          <LivesBar :lives="SOLO_LIVES" :max="SOLO_LIVES" :size="18" />
-          <span v-if="bestRecord" class="muted" data-testid="solo-best">Meilleur score : <span class="display">{{ bestRecord }} cartes</span></span>
-          <span v-if="progress.lastScore" class="muted" data-testid="solo-last">Dernière partie : {{ progress.lastScore }} carte{{ progress.lastScore > 1 ? "s" : "" }}</span>
-        </div>
-      </div>
-      <v-btn class="btn-primary" size="large" prepend-icon="mdi-play" data-testid="solo-free" @click="startSolo(null)">Jouer</v-btn>
-    </section>
+    <div class="s-layout">
+      <div class="s-main">
+        <section class="s-card glass">
+          <span class="s-ico free"><v-icon icon="mdi-infinity" size="34" /></span>
+          <div class="s-text">
+            <div class="display t-md">Partie libre</div>
+            <div class="muted">Choisis tes catégories et va le plus loin possible. La partie s'arrête à la troisième erreur.</div>
+            <div class="s-meta">
+              <span v-if="bestRecord" class="muted" data-testid="solo-best">Meilleur score : <span class="display">{{ bestRecord }} cartes</span></span>
+              <span v-if="progress.lastScore" class="muted last" data-testid="solo-last">Dernière partie : {{ progress.lastScore }} carte{{ progress.lastScore > 1 ? "s" : "" }}</span>
+            </div>
+          </div>
+          <v-btn class="btn-primary" size="large" prepend-icon="mdi-play" data-testid="solo-free" @click="startSolo(null)">Jouer</v-btn>
+        </section>
 
-    <section class="s-campaign">
-      <div class="s-head">
-        <h2 class="display t-md">Campagne</h2>
-        <span class="s-total display" data-testid="campaign-total"><v-icon icon="mdi-star" color="warning" size="20" /> {{ totalStars }} / {{ CAMPAIGN.length * 3 }}</span>
+        <section class="s-card glass">
+          <span class="s-ico campaign"><v-icon icon="mdi-flag-checkered" size="34" /></span>
+          <div class="s-text">
+            <div class="display t-md">Campagne</div>
+            <div class="muted">{{ CAMPAIGN.length }} niveaux à thème : une étoile par vie restante, un niveau réussi ouvre le suivant.</div>
+            <div class="s-meta">
+              <span class="s-total display" data-testid="solo-campaign-stars"><v-icon icon="mdi-star" color="warning" size="20" /> {{ totalStars }} / {{ CAMPAIGN.length * 3 }}</span>
+            </div>
+          </div>
+          <v-btn class="btn-ghost" size="large" append-icon="mdi-chevron-right" to="/solo/campagne" data-testid="solo-campaign">Niveaux</v-btn>
+        </section>
       </div>
-      <p class="muted s-rules">
-        Des titres tirés au sort dans le thème du niveau, {{ SOLO_LIVES }} vies pour compléter ta frise. Sans erreur : trois étoiles. Réussis un niveau pour ouvrir le suivant.
-      </p>
-      <div class="s-levels">
-        <button
-          v-for="l in levels"
-          :key="l.level.id"
-          type="button"
-          class="s-level"
-          :class="{ locked: !l.open, done: l.stars > 0 }"
-          :disabled="!l.open"
-          :data-testid="`level-${l.level.id}`"
-          @click="startSolo(l.level.id)"
-        >
-          <span class="s-num display">{{ l.index + 1 }}</span>
-          <span class="s-body">
-            <span class="display s-title">{{ l.level.title }}</span>
-            <span class="muted s-desc">{{ l.level.description }}</span>
-            <span class="s-foot">
-              <span class="s-goal muted"><v-icon icon="mdi-cards-outline" size="16" /> {{ l.level.goal }} cartes</span>
-              <v-icon v-if="!l.open" icon="mdi-lock" size="20" class="s-lock" />
-              <StarRating v-else :stars="l.stars" :size="18" />
-            </span>
-          </span>
-        </button>
-      </div>
-    </section>
+
+      <LeaderboardPreview class="s-side" />
+    </div>
   </div>
 </template>
 
@@ -80,7 +62,7 @@ const bestRecord = computed(() => Math.max(0, ...Object.values(progress.records)
   display: flex;
   flex-direction: column;
   gap: 18px;
-  max-width: 1040px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 18px clamp(16px, 4vw, 40px) 40px;
 }
@@ -92,7 +74,21 @@ const bestRecord = computed(() => Math.max(0, ...Object.values(progress.records)
 .s-top h1 {
   margin: 0;
 }
-.s-free {
+/* Deux tiers pour jouer, un tiers pour les scores. Les colonnes ont la même hauteur : la partie libre
+   et la campagne se partagent à parts égales celle des scores. */
+.s-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  align-items: stretch;
+  gap: 18px;
+}
+.s-main {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 18px;
+  min-width: 0;
+}
+.s-card {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -100,41 +96,33 @@ const bestRecord = computed(() => Math.max(0, ...Object.values(progress.records)
 }
 .s-ico {
   display: grid;
-  place-items: center;
   flex-shrink: 0;
+  place-items: center;
   width: 60px;
   height: 60px;
   border-radius: 20px;
+}
+.s-ico.free {
   background: var(--grad);
   box-shadow: 0 8px 26px rgba(255, 61, 154, 0.4);
 }
-.s-free-text {
+.s-ico.campaign {
+  background: linear-gradient(135deg, var(--violet), var(--cyan));
+  box-shadow: 0 8px 26px rgba(124, 92, 255, 0.4);
+}
+.s-text {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
-.s-free-meta {
+.s-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   font-size: 0.9rem;
-}
-.s-campaign {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.s-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.s-head h2 {
-  margin: 0;
 }
 .s-total {
   display: inline-flex;
@@ -145,92 +133,85 @@ const bestRecord = computed(() => Math.max(0, ...Object.values(progress.records)
   border-radius: 999px;
   background: var(--glass);
 }
-.s-rules {
-  margin: 0;
-  font-size: 0.95rem;
+/* Téléphone en paysage (environ 300 à 390 px de haut) : tout tient à l'écran, sans défilement. */
+@media (max-height: 500px) {
+  .s-menu {
+    gap: 8px;
+    padding: 8px clamp(12px, 3vw, 24px) 8px;
+  }
+  .s-top {
+    gap: 10px;
+  }
+  .s-top h1 {
+    font-size: 1.6rem;
+  }
+  .s-layout,
+  .s-main {
+    gap: 8px;
+  }
+  .s-card {
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  .s-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .s-text {
+    gap: 2px;
+  }
+  .s-text .t-md {
+    font-size: 1.2rem;
+  }
+  .s-text .muted {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .s-meta {
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+  .s-total {
+    padding: 1px 10px;
+  }
+  .s-card .v-btn {
+    --v-btn-height: 38px;
+  }
 }
-.s-levels {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
+/* Vraiment court (téléphone en paysage avec barre d'adresse) : on garde le titre et l'essentiel. */
+@media (max-height: 340px) {
+  .s-menu {
+    gap: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .s-top h1 {
+    font-size: 1.4rem;
+  }
+  /* Titre et un seul chiffre : le meilleur score (partie libre), le total d'étoiles (campagne). */
+  .s-text > .muted,
+  .s-meta .last {
+    display: none;
+  }
+  .s-card {
+    padding: 8px 14px;
+  }
 }
-/* Douze boutons : fond translucide sans flou (le flou de .glass coûte cher sur téléphone). */
-.s-level {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--glass);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.2s, box-shadow 0.25s ease;
-}
-.s-level:hover:not(:disabled) {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.32);
-  box-shadow: 0 14px 34px rgba(124, 92, 255, 0.28);
-}
-.s-level:active:not(:disabled) {
-  transform: scale(0.98);
-}
-.s-level.done {
-  border-color: rgba(255, 201, 77, 0.4);
-}
-.s-level.locked {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-.s-num {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--violet), var(--cyan));
-  font-size: 1.15rem;
-}
-.locked .s-num {
-  background: var(--glass-strong);
-}
-.s-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.s-title {
-  font-size: 1.15rem;
-}
-.s-desc {
-  font-size: 0.85rem;
-  line-height: 1.25;
-}
-.s-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 6px;
-}
-.s-goal {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.85rem;
-}
-.s-lock {
-  color: rgba(255, 255, 255, 0.6);
-}
-@media (max-width: 560px) {
-  .s-free {
+/* Petit écran en portrait : une colonne, partie libre, campagne, puis les scores. Dès 700 px de large
+   (téléphone en paysage compris) : deux colonnes. */
+@media (max-width: 699px) and (min-height: 501px) {
+  .s-layout {
+    grid-template-columns: 1fr;
+  }
+  .s-card {
     flex-wrap: wrap;
   }
-  .s-free .v-btn {
+  .s-card .v-btn {
     width: 100%;
   }
 }
