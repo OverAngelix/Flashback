@@ -58,4 +58,5 @@ Un « tour de plateau » = tous les joueurs ont joué une fois. À la fin, l'éc
 - [x] Bouton « Tour suivant » (touche Entrée ou Espace aussi) ; un double clic est ignoré par le serveur
 - [x] Écran hôte : le récapitulatif (et l'écran de fin) tient dans la hauteur de l'écran, « Tour suivant » toujours visible en bas ; quand les frises ne tiennent pas (beaucoup de joueurs), elles défilent toutes seules (pause de 3 s en haut, descente à 50 px/s, pause en bas, remontée), sans rien toucher ; un défilement à la main met en pause 6 s (`RecapPanel fill`, `src/autoScroll.ts`, `useAutoScroll`)
 - [x] Durée d'affichage automatique : celle de la suite automatique (6 s plus 2 s par joueur)
+- [ ] Refonte du salon de l'écran hôte façon Jackbox (reportée) : la télé ne règle plus rien, joueurs en grands avatars d'un côté, « Ana prépare la partie… » et catégories en évidence de l'autre, tout tient dans un écran 16:9. Maquette : [salon-hote-jackbox.png](../maquettes/salon-hote-jackbox.png)
 - [ ] Mise en évidence des cartes gagnées pendant le tour
