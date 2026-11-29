@@ -1,25 +1,28 @@
 /**
- * Recoupe les années de server/data/catalog.json avec MusicBrainz (première sortie connue
- * d'un enregistrement) et écrit server/data/year-report.json.
+ * Recoupe les années de server/data/catalog.json avec MusicBrainz (première sortie connue d'un
+ * enregistrement) et inscrit le résultat dans le titre lui-même (`yearCheck`).
  *
- * Usage : npm run catalog:verify [-- --refresh] [-- --manual]
- * - Reprise : le rapport est écrit après chaque titre ; une relance garde les réponses déjà obtenues
- *   pour un titre dont l'année n'a pas changé, et ne redemande que le reste (--refresh : tout refaire).
+ * Usage : npm run catalog:verify [-- --list] [-- --refresh] [-- --manual]
+ * - Un titre recoupé ne l'est plus jamais tant que son année ne change pas : seuls les nouveaux titres
+ *   (ou ceux dont l'année a été corrigée) sont demandés. catalog.json est écrit après chaque titre :
+ *   on peut arrêter et relancer à tout moment. --refresh : tout redemander.
+ * - --list : aucune requête, affiche le bilan et les titres à vérifier (statut "earlier").
  * - Les années vérifiées à la main (yearSource "manual") sont sautées (--manual : les inclure).
  * - MusicBrainz freine (503) au-delà d'environ une requête par seconde : le délai s'allonge tout seul,
  *   puis raccourcit quand les réponses reviennent.
- * Seuls les statuts "earlier" demandent une vérification ; pour corriger une année, éditer
- * year dans catalog.json et mettre yearSource à "manual".
+ * Seul le statut "earlier" demande une vérification ; pour corriger une année, éditer year dans
+ * catalog.json et mettre yearSource à "manual".
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CatalogTrack } from "../catalog/types.js";
+import type { CatalogTrack, YearCheck } from "../catalog/types.js";
 
 const DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../data");
 const CATALOG_PATH = resolve(DATA_DIR, "catalog.json");
-const REPORT_PATH = resolve(DATA_DIR, "year-report.json");
+/** Ancien rapport (avant `yearCheck`), repris une fois s'il existe encore. */
+const LEGACY_REPORT_PATH = resolve(DATA_DIR, "year-report.json");
 
 /** MusicBrainz tolère 1 requête par seconde en moyenne ; le délai s'adapte entre ces bornes. */
 const MIN_DELAY_MS = 1100;
@@ -36,18 +39,12 @@ interface MbRecording {
   "artist-credit"?: { name: string }[];
 }
 
-export interface YearReportEntry {
+/** Entrée de l'ancien rapport year-report.json. */
+interface LegacyReportEntry {
   query: string;
   year: number;
-  yearSource: CatalogTrack["yearSource"];
-  itunesYear: number;
   mbYear: number | null;
-  /**
-   * ok : MusicBrainz confirme. earlier : MusicBrainz connaît une sortie plus ancienne, à vérifier.
-   * later : MusicBrainz ne connaît que des enregistrements plus récents (remaster, autre version),
-   * sans valeur de preuve. no-data : introuvable ou service indisponible.
-   */
-  status: "ok" | "earlier" | "later" | "no-data";
+  status: YearCheck["status"];
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -99,33 +96,62 @@ async function fetchThrottled(url: string): Promise<Response> {
   }
 }
 
-async function readReport(): Promise<Map<string, YearReportEntry>> {
-  if (!existsSync(REPORT_PATH)) return new Map();
-  const entries = JSON.parse(await readFile(REPORT_PATH, "utf8")) as YearReportEntry[];
-  return new Map(entries.map((e) => [e.query, e]));
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** À demander : pas encore recoupé pour l'année retenue (et hors années manuelles, sauf --manual). */
+export function needsCheck(t: CatalogTrack, { refresh = false, withManual = false } = {}): boolean {
+  if (t.yearSource === "manual" && !withManual) return false;
+  return refresh || t.yearCheck?.year !== t.year;
+}
+
+export function statusOf(year: number, mbYear: number | null): YearCheck["status"] {
+  return mbYear === null ? "no-data" : mbYear === year ? "ok" : mbYear < year ? "earlier" : "later";
+}
+
+/** Reprend les réponses de l'ancien rapport pour les titres dont l'année n'a pas changé. */
+async function importLegacy(catalog: CatalogTrack[]): Promise<number> {
+  if (!existsSync(LEGACY_REPORT_PATH)) return 0;
+  const legacy = new Map((JSON.parse(await readFile(LEGACY_REPORT_PATH, "utf8")) as LegacyReportEntry[]).map((e) => [e.query, e]));
+  let imported = 0;
+  for (const t of catalog) {
+    const e = legacy.get(t.query);
+    if (!t.yearCheck && e && e.year === t.year) {
+      t.yearCheck = { source: "musicbrainz", year: e.year, mbYear: e.mbYear, status: statusOf(e.year, e.mbYear), date: today() };
+      imported++;
+    }
+  }
+  return imported;
+}
+
+function summary(catalog: CatalogTrack[]) {
+  const checked = catalog.filter((t) => t.yearCheck?.year === t.year);
+  const validated = checked.filter((t) => t.yearCheck!.source === "validated").length;
+  const mb = checked.filter((t) => t.yearCheck!.source === "musicbrainz");
+  const count = (s: YearCheck["status"]) => mb.filter((t) => t.yearCheck!.status === s).length;
+  const toReview = mb.filter((t) => t.yearCheck!.status === "earlier");
+  console.log(
+    `\n${checked.length}/${catalog.length} titres traités : ${validated} validés d'office ; MusicBrainz : ${count("ok")} confirmés, ${count("earlier")} à vérifier, ${count("later")} non concluants, ${count("no-data")} sans donnée.`,
+  );
+  for (const t of toReview) console.log(`  À VÉRIFIER : ${t.query} — retenu ${t.year}, MusicBrainz ${t.yearCheck!.mbYear}`);
 }
 
 async function main() {
   const refresh = process.argv.includes("--refresh");
   const withManual = process.argv.includes("--manual");
+  const listOnly = process.argv.includes("--list");
   const catalog = JSON.parse(await readFile(CATALOG_PATH, "utf8")) as CatalogTrack[];
-  const previous = refresh ? new Map<string, YearReportEntry>() : await readReport();
-  const results = new Map<string, YearReportEntry>();
+  const save = () => writeFile(CATALOG_PATH, `${JSON.stringify(catalog, null, 2)}\n`);
 
-  // Le rapport suit l'ordre du catalogue et ne garde que ses titres actuels.
-  const save = () => writeFile(REPORT_PATH, `${JSON.stringify(catalog.flatMap((t) => results.get(t.query) ?? []), null, 2)}\n`);
-
-  const todo: CatalogTrack[] = [];
-  for (const t of catalog) {
-    if (t.yearSource === "manual" && !withManual) continue;
-    const known = previous.get(t.query);
-    // Réponse déjà obtenue pour la même année : rien à redemander.
-    if (known && known.year === t.year) results.set(t.query, known);
-    else todo.push(t);
+  const imported = await importLegacy(catalog);
+  if (imported) {
+    await save();
+    console.log(`${imported} réponses reprises de l'ancien year-report.json (il peut être supprimé).`);
   }
-  const skipped = catalog.length - todo.length - results.size;
-  console.log(`${catalog.length} titres : ${results.size} déjà recoupés, ${skipped} vérifiés à la main sautés, ${todo.length} à demander.`);
-  await save();
+
+  const todo = catalog.filter((t) => needsCheck(t, { refresh, withManual }));
+  const manual = catalog.filter((t) => t.yearSource === "manual" && !withManual).length;
+  console.log(`${catalog.length} titres : ${catalog.length - todo.length - manual} déjà recoupés, ${manual} vérifiés à la main sautés, ${todo.length} à demander.`);
+  if (listOnly) return summary(catalog);
 
   let errors = 0;
   const started = Date.now();
@@ -139,22 +165,19 @@ async function main() {
       console.log(`erreur (${(err as Error).message}), à reprendre`);
       continue;
     }
-    const status = mbYear === null ? "no-data" : mbYear === t.year ? "ok" : mbYear < t.year ? "earlier" : "later";
-    results.set(t.query, { query: t.query, year: t.year, yearSource: t.yearSource, itunesYear: Number(t.releaseDate.slice(0, 4)), mbYear, status });
+    t.yearCheck = { source: "musicbrainz", year: t.year, mbYear, status: statusOf(t.year, mbYear), date: today() };
     await save();
     const left = Math.round((((Date.now() - started) / (i + 1)) * (todo.length - i - 1)) / 60_000);
+    const status = t.yearCheck.status;
     console.log(`${status === "earlier" ? `À VÉRIFIER : retenu ${t.year}, MusicBrainz ${mbYear}` : status} (délai ${(delay / 1000).toFixed(1)} s, reste ~${left} min)`);
   }
 
-  const report = [...results.values()];
-  const count = (s: YearReportEntry["status"]) => report.filter((r) => r.status === s).length;
-  console.log(
-    `\n${count("ok")} confirmées, ${count("earlier")} à vérifier, ${count("later")} non concluantes, ${count("no-data")} sans donnée (voir year-report.json).` +
-      (errors ? `\n${errors} titres sans réponse : relancer npm run catalog:verify pour les reprendre.` : ""),
-  );
+  summary(catalog);
+  if (errors) console.log(`${errors} titres sans réponse : relancer npm run catalog:verify pour les reprendre.`);
 }
 
-main().catch((err) => {
+// Lancé directement (pas importé par un test).
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

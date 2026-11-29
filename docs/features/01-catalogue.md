@@ -6,7 +6,7 @@ Le catalogue est construit par des scripts (dans `server/`) à partir de `server
 
 1. `npm run catalog:build` : cherche chaque titre sur iTunes et écrit `server/data/catalog.json`.
 2. `npm run catalog:check` : vérifie que les liens Apple (extrait, pochette) répondent, renouvelle les liens morts via l'API `lookup` et les enregistre dans `catalog.json`.
-3. `npm run catalog:verify` : recoupe les années avec MusicBrainz (`server/data/year-report.json`, ignoré par git).
+3. `npm run catalog:verify` : recoupe avec MusicBrainz les années pas encore validées et inscrit le résultat dans le titre (`yearCheck` dans `catalog.json`) ; un titre validé n'est plus redemandé tant que son année ne change pas.
 
 Extraits et pochettes sont lus directement chez Apple par les navigateurs (rien n'est stocké sur le serveur). Le serveur vérifie leurs liens au démarrage puis chaque jour (`server/src/catalog/links.ts`) : un lien mort est renouvelé via `lookup?id=`, et un titre qu'Apple ne fournit plus est mis de côté jusqu'à la vérification suivante.
 
@@ -67,7 +67,9 @@ La date iTunes est celle de la sortie du fichier trouvé : réédition, compilat
 - [x] Une trentaine de mauvaises versions corrigées par `| itunes:<id>` (remix, démo, interlude, acoustique, doublage français de « Soda Pop », groupe hommage pour « Get It On », troupe de comédie musicale pour « Amsterdam »…)
 - [x] Retirés, faute d'enregistrement original chez iTunes (listés en commentaire dans `source-tracks.ts`) : « Les sucettes », « Laisse tomber les filles », « Sacré Charlemagne », « Toute la musique que j'aime », « Boulevard of Broken Dreams », « Mamma Maria », « Bécassine, c'est ma cousine », « Gaby oh Gaby » (live seulement), « Fuel » (live seulement), « Jenny from the Block » (remix seulement), « Katchi » (l'original de Nick Waterhouse, pas la version d'Ofenbach)…
 - [x] Années des nouveaux titres : chaque titre a été rédigé avec une année estimée, comparée à iTunes. 785 concordent ; sur 231 écarts, 145 années corrigées à la main (`yearSource: "manual"`, note datée), les autres gardées après examen (souvent l'estimation qui se trompait : « Belinda » 1972, « Notre Dame » 2023)
-- [ ] Recoupement MusicBrainz à finir : arrêté le 29/11/2026 avec 184 titres recoupés sur environ 1 960 à vérifier (MusicBrainz freine beaucoup, environ 1 titre toutes les 20 s). Relancer `npm run catalog:verify` : il reprend où il s'était arrêté (`server/data/year-report.json`, hors dépôt). Puis regarder les statuts `earlier` (5 pour l'instant)
+- [x] Validation inscrite dans le catalogue (`yearCheck`) : les 1 210 titres d'avant la version 2 000 (relus à la main) validés d'office, les 184 réponses MusicBrainz déjà obtenues reprises (29/11/2026)
+- [ ] Recoupement MusicBrainz à finir : 876 nouveaux titres à demander (MusicBrainz freine beaucoup, environ 1 titre toutes les 20 s). Relancer `npm run catalog:verify`, qui ne demande que ceux-là ; `-- --list` donne le bilan sans requête
+- [ ] 5 années signalées plus anciennes par MusicBrainz : « Lettre à France » (1978, MusicBrainz 1977), « Quand la musique est bonne » (1983 / 1982), « Toute première fois » de Jeanne Mas (1985 / 1984), « Capitaine abandonné » (1986 / 1985), « Partenaire particulier » (1986 / 1985)
 - [ ] Piège : un titre qui contient un mot de `ALT_VERSION` (« piano » dans « Piano Man ») désactive le filtre des versions pour cette recherche ; imposer l'identifiant si besoin
 
 ## Décisions

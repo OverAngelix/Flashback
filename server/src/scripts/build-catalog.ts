@@ -213,6 +213,8 @@ async function main() {
 
   const previous = await readJson<CatalogTrack[]>(CATALOG_PATH, []);
   const manual = new Map(previous.filter((t) => t.yearSource === "manual").map((t) => [t.query, t]));
+  // Recoupements MusicBrainz déjà faits : gardés même après une nouvelle recherche (refaits seulement si l'année change).
+  const checks = new Map(previous.flatMap((t) => (t.yearCheck ? [[t.query, t.yearCheck] as const] : [])));
   const done = new Map((refresh ? [] : previous).map((t) => [t.query, t]));
   const misses: CatalogMiss[] = [];
   const seen = new Set<string>();
@@ -279,6 +281,7 @@ async function main() {
         year,
         yearSource: kept ? "manual" : "itunes",
         ...(kept?.yearNote ? { yearNote: kept.yearNote } : {}),
+        ...(checks.has(line) ? { yearCheck: checks.get(line) } : {}),
         releaseDate: best.releaseDate,
         origin,
         genres,

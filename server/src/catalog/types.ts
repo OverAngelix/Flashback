@@ -104,6 +104,27 @@ export interface CategorySummary {
   count: number;
 }
 
+/** Validation d'une année : recoupée avec MusicBrainz, ou validée d'office. */
+export interface YearCheck {
+  /**
+   * musicbrainz : recoupée par npm run catalog:verify. validated : validée sans recoupement (titres du
+   * catalogue d'avant la version 2 000 titres, déjà relus titre par titre en novembre 2026).
+   */
+  source: "musicbrainz" | "validated";
+  /** Année retenue au moment du recoupement : s'il diffère de `year`, le titre est revérifié. */
+  year: number;
+  /** Première sortie connue de MusicBrainz, null si introuvable (ou validée sans recoupement). */
+  mbYear: number | null;
+  /**
+   * ok : MusicBrainz confirme. earlier : MusicBrainz connaît une sortie plus ancienne, à vérifier.
+   * later : seulement des enregistrements plus récents (remaster, autre version), sans valeur de
+   * preuve. no-data : introuvable.
+   */
+  status: "ok" | "earlier" | "later" | "no-data";
+  /** Jour du recoupement (AAAA-MM-JJ). */
+  date: string;
+}
+
 export interface CatalogTrack {
   /** trackId iTunes : permet de rafraîchir l'extrait via l'API lookup. */
   id: number;
@@ -117,6 +138,11 @@ export interface CatalogTrack {
    */
   yearSource: "itunes" | "manual";
   yearNote?: string;
+  /**
+   * Recoupement MusicBrainz (npm run catalog:verify), fait une fois pour l'année retenue : il n'est
+   * refait que si `year` change. "ok" = année confirmée (titre validé).
+   */
+  yearCheck?: YearCheck;
   /** Date brute iTunes (la plus ancienne parmi les résultats retenus), jamais modifiée. */
   releaseDate: string;
   origin: OriginId;
