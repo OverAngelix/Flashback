@@ -339,6 +339,12 @@ try {
   const voiceFile = await fetch(BASE + "/commentator/start-1.m4a");
   if (voiceFile.status !== 200 || !/audio/.test(voiceFile.headers.get("content-type") ?? "")) throw new Error(`voix du commentateur non servie : ${voiceFile.status} ${voiceFile.headers.get("content-type")}`);
   ok("commentateur : marqué « Bêta », coupé par défaut, activé, coupé puis réactivé par le chef ; l'écran hôte suit");
+  // Suite automatique : activée par défaut. Le chef la coupe pour la suite du test (les vérifications
+  // de la révélation prennent plus de 5 s) ; l'écran hôte la réactivera pendant le tour de Ben.
+  if (!(await commentatorOn(host, "auto-advance")) || !(await commentatorOn(ana, "leader-auto-advance"))) throw new Error("la suite automatique devrait être activée par défaut");
+  await ana.click(sel("leader-auto-advance"));
+  await host.waitForFunction(() => document.querySelector('[data-testid="auto-advance"]').getAttribute("aria-checked") === "false");
+  ok("suite automatique : activée par défaut, coupée par le chef ; l'écran hôte suit");
   await shot(host, "03-host-lobby");
   await ana.waitForFunction(() => !document.querySelector('[data-testid="leader-start"]').disabled);
   if (await ana.evaluate(() => window.__menuMusic?.state().playing)) throw new Error("la manette ne devrait pas jouer la musique de menu dans le salon");
@@ -559,18 +565,27 @@ try {
   await ben.click(sel("play-extract"));
   await ben.click(".slot");
   await ben.click(sel("place"));
-  await host.waitForSelector(sel("advance") + ":not([disabled])", { timeout: 6000 });
-  // Fin de tour de plateau : un double clic ne doit pas faire sauter le récapitulatif.
-  await host.evaluate((q) => {
-    const b = document.querySelector(q);
-    b.click();
-    b.click();
-  }, sel("advance"));
-  await host.waitForFunction(() => document.body.innerText.includes("Frises après le tour 1"));
-  await new Promise((r) => setTimeout(r, 500));
-  if (!(await host.evaluate(() => document.body.innerText.includes("Frises après le tour 1")))) throw new Error("le récapitulatif a été sauté");
+  // Révélation de Ben : l'écran hôte réactive la suite automatique, personne ne touche « Continuer ».
+  await host.waitForSelector(sel("auto-advance-live"));
+  if ((await text(host, sel("advance"))) !== "Continuer") throw new Error("pas de décompte attendu, la suite automatique est coupée");
+  await host.click(sel("auto-advance-live"));
+  await host.waitForFunction((q) => /Continuer · [1-5] s/.test(document.querySelector(q).innerText), {}, sel("advance"));
+  await ana.waitForFunction((q) => /Continuer · [1-5] s/.test(document.querySelector(q)?.innerText ?? ""), {}, sel("leader-advance"));
+  await shot(host, "08b-host-reveal-auto");
+  const autoFrom = Date.now();
+  await host.waitForFunction(() => document.body.innerText.includes("Frises après le tour 1"), { timeout: 8000 });
+  const autoMs = Date.now() - autoFrom;
+  if (autoMs > 6000) throw new Error(`suite automatique après ${autoMs} ms au lieu de 5 s au plus`);
+  ok(`suite automatique : réactivée depuis l'écran pendant la révélation, décompte sur l'écran et chez le chef, récapitulatif atteint seul (${(autoMs / 1000).toFixed(1)} s)`);
+  // Récapitulatif : délai selon le nombre de joueurs (2 joueurs : 10 s), affiché aussi chez Ben ; puis
+  // on coupe, le récapitulatif reste affiché.
+  await host.waitForFunction((q) => /Tour suivant · ([6-9]|10) s/.test(document.querySelector(q).innerText), {}, sel("advance"));
+  await ben.waitForFunction(() => /Suite dans ([6-9]|10) s/.test(document.querySelector('[data-testid="recap-wait"]')?.innerText ?? ""));
   await shot(host, "09-host-recap");
-  ok("hôte : récapitulatif des frises après le tour de plateau, même avec un double clic");
+  await host.click(sel("auto-advance-live"));
+  await host.waitForFunction((q) => document.querySelector(q).innerText.trim() === "Tour suivant", {}, sel("advance"));
+  await ben.waitForFunction(() => document.querySelector('[data-testid="recap-wait"]')?.innerText.includes("En attente de la suite"));
+  ok("suite automatique : au récapitulatif, décompte selon le nombre de joueurs (écran et Ben), coupée depuis l'écran");
   // Le récapitulatif tient dans l'écran, « Tour suivant » compris : la page ne défile jamais. Quand les
   // frises ne tiennent pas (beaucoup de joueurs, ici un écran bas), elles défilent toutes seules.
   const recapFits = (page) =>

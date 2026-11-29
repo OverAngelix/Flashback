@@ -13,6 +13,8 @@ function view(patch: Partial<GameView>): GameView {
     round: 0,
     cardsToWin: 5,
     commentator: true,
+    autoAdvance: true,
+    autoAdvanceIn: null,
     categories: [],
     availableCategories: [],
     trackCount: 100,

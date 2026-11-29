@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import AutoAdvanceToggle from "@/components/AutoAdvanceToggle.vue";
 import AvatarBadge from "@/components/AvatarBadge.vue";
 import CommentatorToggle from "@/components/CommentatorToggle.vue";
 import CategoryPicker from "@/components/CategoryPicker.vue";
@@ -15,6 +16,7 @@ import PlayersBar from "@/components/PlayersBar.vue";
 import RecapPanel from "@/components/RecapPanel.vue";
 import RevealPanel from "@/components/RevealPanel.vue";
 import RotateOverlay from "@/components/RotateOverlay.vue";
+import { useAutoAdvance, withCountdown } from "@/composables/useAutoAdvance";
 import { useControls } from "@/composables/useControls";
 import { useGame } from "@/composables/useGame";
 import { usePortraitPhone } from "@/composables/useOrientation";
@@ -26,8 +28,11 @@ const props = defineProps<{ code?: string }>();
 
 const router = useRouter();
 const { connection, view, me, active, isMyTurn } = useGame();
-const { chosen, isLeader, leader, canStart, startBlocker, toggleCategory, clearCategories, setCardsToWin, setCommentator, start, advance, skipTurn, replay } = useControls();
+const { chosen, isLeader, leader, canStart, startBlocker, toggleCategory, clearCategories, setCardsToWin, setCommentator, setAutoAdvance, start, advance, skipTurn, replay } = useControls();
 const revealReady = useRevealDelay();
+const autoSeconds = useAutoAdvance();
+/** Ce que voient les joueurs qui ne pilotent pas, après un résultat ou un récapitulatif. */
+const waitNote = computed(() => (autoSeconds.value === null ? "En attente de la suite…" : `Suite dans ${autoSeconds.value} s…`));
 /** Le téléphone a déjà ouvert la page sur une adresse joignable par les autres (réseau local ou domaine). */
 const origin = location.origin;
 const portrait = usePortraitPhone();
@@ -102,13 +107,16 @@ function leave() {
               <v-icon icon="mdi-crown" color="warning" size="28" />
               <div>
                 <div class="display">Tu es le chef de partie</div>
-                <div class="muted small">Choisis les catégories, le nombre de cartes et le commentateur, puis lance la partie quand tout le monde est là.</div>
+                <div class="muted small">Choisis les catégories, le nombre de cartes, le commentateur et la suite auto, puis lance la partie quand tout le monde est là.</div>
               </div>
             </div>
             <CategoryPicker :categories="view.availableCategories" :chosen="chosen" testid-prefix="leader-category" @toggle="toggleCategory" @clear="clearCategories" />
             <div class="muted label">Cartes pour gagner</div>
             <GoalPicker :value="view.cardsToWin" testid-prefix="leader-goal" @pick="setCardsToWin" />
-            <CommentatorToggle :value="view.commentator" testid="leader-commentator" class="p-commentator" @toggle="setCommentator" />
+            <div class="p-settings">
+              <CommentatorToggle :value="view.commentator" testid="leader-commentator" @toggle="setCommentator" />
+              <AutoAdvanceToggle :value="view.autoAdvance" testid="leader-auto-advance" @toggle="setAutoAdvance" />
+            </div>
             <v-btn class="btn-success w-100" size="x-large" prepend-icon="mdi-play" :disabled="!canStart" data-testid="leader-start" @click="start">Lancer la partie</v-btn>
             <div class="muted small text-center" data-testid="leader-track-count">{{ startBlocker ?? `${view.trackCount} titres dans le paquet` }}</div>
           </template>
@@ -142,17 +150,17 @@ function leave() {
 
         <!-- Révélation : le chef peut continuer depuis son téléphone -->
         <section v-else-if="view.phase === 'reveal'" class="p-reveal">
-          <RevealPanel :view="view" compact :viewer-id="me.id" :note="isLeader ? undefined : 'En attente de la suite…'">
+          <RevealPanel :view="view" compact :viewer-id="me.id" :note="isLeader ? undefined : waitNote">
             <template #action>
-              <v-btn v-if="isLeader" class="btn-primary" size="default" append-icon="mdi-arrow-right" :disabled="!revealReady" data-testid="leader-advance" @click="advance">Continuer</v-btn>
+              <v-btn v-if="isLeader" class="btn-primary" size="default" append-icon="mdi-arrow-right" :disabled="!revealReady" data-testid="leader-advance" @click="advance">{{ withCountdown("Continuer", autoSeconds) }}</v-btn>
             </template>
           </RevealPanel>
         </section>
 
         <section v-else-if="view.phase === 'round-recap'" class="p-recap">
           <RecapPanel :view="view" :viewer-id="me.id" />
-          <v-btn v-if="isLeader" class="btn-primary w-100" size="x-large" append-icon="mdi-arrow-right" data-testid="leader-advance" @click="advance">Tour suivant</v-btn>
-          <div v-else class="muted text-center small">En attente de la suite…</div>
+          <v-btn v-if="isLeader" class="btn-primary w-100" size="x-large" append-icon="mdi-arrow-right" data-testid="leader-advance" @click="advance">{{ withCountdown("Tour suivant", autoSeconds) }}</v-btn>
+          <div v-else class="muted text-center small" data-testid="recap-wait">{{ waitNote }}</div>
         </section>
 
         <section v-else-if="view.phase === 'finished'" class="p-recap">
@@ -169,9 +177,11 @@ function leave() {
 </template>
 
 <style scoped>
-/* L'interrupteur garde sa taille : pleine largeur, il ressemblerait au bouton de lancement. */
-.p-commentator {
-  align-self: flex-start;
+/* Les interrupteurs gardent leur taille : pleine largeur, ils ressembleraient au bouton de lancement. */
+.p-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .loading {
   display: flex;

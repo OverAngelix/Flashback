@@ -23,7 +23,7 @@ Client : Vite, Vue 3, Vuetify 4, TypeScript (`client/`). Écran hôte : `client/
 - [ ] Vérifier la lisibilité sur une vraie télé (tailles de texte, distance)
 - [x] Piloter la partie sans toucher à l'écran : le chef de partie (premier joueur arrivé, puis le suivant s'il se déconnecte) choisit les catégories et le nombre de cartes pour gagner, lance la partie, fait avancer et passe un tour depuis son téléphone ; l'écran hôte garde ses propres commandes
 - [x] L'écran hôte montre le chef de partie (couronne) et le dit dans le salon
-- [ ] Avancement automatique optionnel après quelques secondes (pour une partie sans aucun pilotage)
+- [x] Suite automatique (activée par défaut) : une fois lancée, la partie tourne seule, comme un Jackbox. 5 s après chaque révélation, et au récapitulatif 6 s plus 2 s par joueur (30 s au plus) ; l'écoute et le placement attendent toujours le joueur, jamais en solo. Minuteur côté serveur (`Room.scheduleAutoAdvance`), décompte sur les boutons (« Continuer · 4 s ») et chez les autres joueurs (« Suite dans 4 s… »). Interrupteur « Suite auto » dans le salon (écran hôte et chef) et sur l'écran hôte pendant la révélation et le récapitulatif, qui sert aussi de pause ; réglage gardé quand on rejoue
 - [x] Code QR pour rejoindre sans taper l'adresse : il mène à `/join/CODE` (code pré-rempli) et utilise l'adresse du réseau local, jamais `localhost`
 - [x] Bouton « Copier le lien » sous l'adresse : copie le lien direct `/join/CODE` (le même que le QR code) pour l'envoyer dans une conversation ; copie à l'ancienne quand la page est en http (réseau local), sinon le lien s'affiche pour une copie à la main (`CopyLinkButton`, `src/clipboard.ts`)
 - [x] Empêcher la mise en veille de l'écran (Wake Lock, `src/wakeLock.ts`, `useWakeLock`) : écran hôte dès qu'une salle est ouverte, manette du salon à la fin de partie, solo jusqu'à la fin ; verrou redemandé quand la page redevient visible. Le navigateur ne le propose qu'en HTTPS (ou `localhost`) : une manette arrivée en http sur l'adresse du réseau local peut encore se mettre en veille
@@ -57,5 +57,5 @@ Un « tour de plateau » = tous les joueurs ont joué une fois. À la fin, l'éc
 - [x] Écran de récapitulatif sur l'hôte et sur les manettes ; sur la manette, la frise du joueur est centrée au milieu de l'écran (largeur et hauteur)
 - [x] Bouton « Tour suivant » (touche Entrée ou Espace aussi) ; un double clic est ignoré par le serveur
 - [x] Écran hôte : le récapitulatif (et l'écran de fin) tient dans la hauteur de l'écran, « Tour suivant » toujours visible en bas ; quand les frises ne tiennent pas (beaucoup de joueurs), elles défilent toutes seules (pause de 3 s en haut, descente à 50 px/s, pause en bas, remontée), sans rien toucher ; un défilement à la main met en pause 6 s (`RecapPanel fill`, `src/autoScroll.ts`, `useAutoScroll`)
-- [ ] Durée d'affichage automatique (à décider avec l'avancement sans pointeur)
+- [x] Durée d'affichage automatique : celle de la suite automatique (6 s plus 2 s par joueur)
 - [ ] Mise en évidence des cartes gagnées pendant le tour

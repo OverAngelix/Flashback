@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { audio, extractSnapshot, fadeOutExtract, playExtract, stopExtract, unlockAudio } from "@/audio";
 import DiscoBall from "@/components/DiscoBall.vue";
+import AutoAdvanceToggle from "@/components/AutoAdvanceToggle.vue";
 import AvatarBadge from "@/components/AvatarBadge.vue";
 import BrandMark from "@/components/BrandMark.vue";
 import CategoryPicker from "@/components/CategoryPicker.vue";
@@ -18,6 +19,7 @@ import RecapPanel from "@/components/RecapPanel.vue";
 import RevealPanel from "@/components/RevealPanel.vue";
 import TimelineStrip from "@/components/TimelineStrip.vue";
 import VinylDisc from "@/components/VinylDisc.vue";
+import { useAutoAdvance, withCountdown } from "@/composables/useAutoAdvance";
 import { useCommentator } from "@/composables/useCommentator";
 import { useControls } from "@/composables/useControls";
 import { useGame } from "@/composables/useGame";
@@ -29,8 +31,10 @@ import { qrDataUrl } from "@/qr";
 
 const router = useRouter();
 const { connection, view, active } = useGame();
-const { chosen, leader, canStart, startBlocker, toggleCategory, clearCategories, setCardsToWin, setCommentator, start, advance, skipTurn, kick, replay } = useControls();
+const { chosen, leader, canStart, startBlocker, toggleCategory, clearCategories, setCardsToWin, setCommentator, setAutoAdvance, start, advance, skipTurn, kick, replay } = useControls();
 const revealReady = useRevealDelay();
+/** Secondes avant la suite automatique (révélation, récapitulatif), null si elle est coupée. */
+const autoSeconds = useAutoAdvance();
 // La télé ou le PC affiche le code puis la partie : il ne doit pas se mettre en veille entre deux gestes.
 useWakeLock(() => !!view.value);
 useCommentator(view);
@@ -219,14 +223,20 @@ watch(turnKey, (key) => {
           </div>
 
           <div class="start-row glass">
-            <v-btn class="btn-success" size="x-large" prepend-icon="mdi-play" :disabled="!canStart" data-testid="start" @click="start">Lancer la partie</v-btn>
+            <div class="h-launch">
+              <v-btn class="btn-success" size="x-large" prepend-icon="mdi-play" :disabled="!canStart" data-testid="start" @click="start">Lancer la partie</v-btn>
+              <span class="muted small">{{ startBlocker ?? `${view.trackCount} titres dans le paquet` }}</span>
+            </div>
             <!-- Dans la ligne de lancement plutôt que sous les catégories : le bouton reste visible en 1280x720. -->
             <div class="h-goal">
               <span class="display">Cartes pour gagner</span>
               <GoalPicker :value="view.cardsToWin" @pick="setCardsToWin" />
             </div>
-            <CommentatorToggle :value="view.commentator" @toggle="setCommentator" />
-            <span class="muted">{{ startBlocker ?? `${view.trackCount} titres dans le paquet` }}</span>
+            <!-- Empilés en format compact : la ligne de lancement tient sur une ligne en 1280x720. -->
+            <div class="h-settings">
+              <CommentatorToggle :value="view.commentator" compact @toggle="setCommentator" />
+              <AutoAdvanceToggle :value="view.autoAdvance" compact @toggle="setAutoAdvance" />
+            </div>
           </div>
         </section>
 
@@ -272,7 +282,8 @@ watch(turnKey, (key) => {
           <PlayersBar :players="view.players" :active-id="view.activePlayerId" :leader-id="view.leaderId" groove />
           <RevealPanel :view="view" />
           <div class="next-row">
-            <v-btn class="btn-primary" size="x-large" append-icon="mdi-arrow-right" :disabled="!revealReady" data-testid="advance" @click="advance">Continuer</v-btn>
+            <v-btn class="btn-primary" size="x-large" append-icon="mdi-arrow-right" :disabled="!revealReady" data-testid="advance" @click="advance">{{ withCountdown("Continuer", autoSeconds) }}</v-btn>
+            <AutoAdvanceToggle :value="view.autoAdvance" compact testid="auto-advance-live" @toggle="setAutoAdvance" />
             <span class="muted">Entrée ou Espace · le chef de partie peut aussi continuer depuis son écran</span>
           </div>
         </section>
@@ -281,7 +292,8 @@ watch(turnKey, (key) => {
         <section v-else-if="view.phase === 'round-recap'" class="h-recap">
           <RecapPanel :view="view" fill />
           <div class="next-row">
-            <v-btn class="btn-primary" size="x-large" append-icon="mdi-arrow-right" data-testid="advance" @click="advance">Tour suivant</v-btn>
+            <v-btn class="btn-primary" size="x-large" append-icon="mdi-arrow-right" data-testid="advance" @click="advance">{{ withCountdown("Tour suivant", autoSeconds) }}</v-btn>
+            <AutoAdvanceToggle :value="view.autoAdvance" compact testid="auto-advance-live" @toggle="setAutoAdvance" />
           </div>
         </section>
 
@@ -480,6 +492,23 @@ watch(turnKey, (key) => {
   padding: 18px 24px;
   background: rgba(20, 12, 40, 0.82);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
+}
+.h-launch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  text-align: center;
+}
+.h-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.small {
+  font-size: 0.85rem;
 }
 .h-goal {
   display: flex;
