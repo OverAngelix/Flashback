@@ -40,3 +40,6 @@ export const CAMPAIGN: readonly CampaignLevel[] = [
 ];
 
 export const campaignLevel = (id: string): CampaignLevel | undefined => CAMPAIGN.find((l) => l.id === id);
+
+/** Étoiles d'une fin de niveau : une par vie restante si le niveau est réussi (de 1 à 3), aucune sinon. */
+export const starsFor = (won: boolean, lives: number): number => (won ? Math.max(1, Math.min(3, lives)) : 0);

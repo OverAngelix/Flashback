@@ -169,3 +169,6 @@ export interface CatalogMiss {
   origin: OriginId;
   reason: string;
 }
+
+/** Clé d'une sélection de catégories : les catégories triées, ou « all » pour tout le catalogue. */
+export const selectionKey = (categories: readonly string[]): string => (categories.length ? [...categories].sort().join("+") : "all");

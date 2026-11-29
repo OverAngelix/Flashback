@@ -27,4 +27,12 @@ describe("campagne", () => {
       assert.ok(count >= 5 * (level.goal + SOLO_LIVES), `${level.id} : seulement ${count} titres`);
     }
   });
+
+  it("garde l'ordre des niveaux : chacun a sa colonne cmpN dans la table campagne_user", () => {
+    // Ajouter un niveau : à la fin seulement, avec une migration ALTER TABLE campagne_user ADD COLUMN.
+    assert.deepEqual(CAMPAIGN.slice(0, 12).map((l) => l.id), [
+      "premiers-pas", "tour-du-monde", "pop", "guitares", "hip-hop", "dancefloor",
+      "europe-latino", "retro", "annees-80-90", "nouveau-siecle", "annees-80", "grand-final",
+    ]);
+  });
 });

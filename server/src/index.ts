@@ -1,6 +1,9 @@
 import { existsSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import { resolve } from "node:path";
+import { AccountStore } from "./accounts/accounts.js";
+import { StatsStore } from "./accounts/stats.js";
+import { openDatabase, DEFAULT_DB_PATH } from "./db/database.js";
 import { watchLinks } from "./catalog/links.js";
 import { DEFAULT_DATA_DIR, loadCatalog } from "./catalog/store.js";
 import { buildApp } from "./http/app.js";
@@ -14,9 +17,17 @@ if (skipped.length > 0) {
   for (const q of skipped) console.warn(`  - ${q}`);
 }
 
+const db = openDatabase();
+console.log(`Base de données : ${DEFAULT_DB_PATH}`);
+const accounts = new AccountStore(db);
+const stats = new StatsStore(db);
+
 const rooms = new RoomManager({
   catalog,
+  accounts,
+  onGameEnd: (room) => stats.recordResult(room),
   onGameStart: (room) => {
+    stats.recordStart(room);
     const names = room.game.players.map((p) => p.name).join(", ");
     const where = room.solo ? `solo${room.level ? `, niveau ${room.level.id}` : ""}` : `salle ${room.code}`;
     console.log(`[INFO] PARTIE COMMENCE avec les utilisateurs : ${names} (${where})`);
@@ -26,8 +37,9 @@ const clientDir = resolve(DEFAULT_DATA_DIR, "../../client/dist");
 if (!existsSync(clientDir)) console.warn("client/dist absent : lancer npm run build dans client/ (ou utiliser le serveur de dev Vite).");
 // Extraits et pochettes sont lus chez Apple : leurs adresses sont vérifiées au démarrage puis chaque jour.
 const links = watchLinks(catalog);
-const app = buildApp({ catalog, rooms, links: links.state, clientDir, logger: true });
+const app = buildApp({ catalog, rooms, accounts, stats, links: links.state, clientDir, logger: true });
 setInterval(() => rooms.sweep(), 60_000).unref();
+setInterval(() => accounts.purgeSessions(), 6 * 3_600_000).unref();
 // 0.0.0.0 : les téléphones du réseau local doivent pouvoir joindre le serveur.
 await app.listen({ port, host: "0.0.0.0" });
 

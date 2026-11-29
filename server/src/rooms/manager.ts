@@ -2,6 +2,7 @@ import { randomInt, timingSafeEqual } from "node:crypto";
 import type { Catalog } from "../catalog/store.js";
 import { AVATAR_COUNT, GameError, MAX_PLAYERS } from "../game/types.js";
 import { CONTROL_MESSAGE_TYPES, parseClientMessage, ROOM_CODE_LENGTH, type ErrorCode } from "../net/protocol.js";
+import type { AccountStore } from "../accounts/accounts.js";
 import { campaignLevel } from "../game/campaign.js";
 import { Room, type Connection, type SetTimer, type SoloRoomOptions } from "./room.js";
 
@@ -28,6 +29,10 @@ export interface RoomManagerOptions {
   onError?: (error: unknown) => void;
   /** Appelé à chaque lancement de partie (rejouer compris), pour le journal du serveur. */
   onGameStart?: (room: Room) => void;
+  /** Appelé une fois quand une partie se termine (pas si la salle est quittée avant). */
+  onGameEnd?: (room: Room) => void;
+  /** Comptes : sans eux, le jeton de `solo:create` est ignoré. */
+  accounts?: AccountStore;
   /** Minuteur de la suite automatique (setTimeout par défaut ; un faux dans les tests). */
   setTimer?: SetTimer;
 }
@@ -61,7 +66,7 @@ export class RoomManager {
     do {
       code = Array.from({ length: ROOM_CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
     } while (this.rooms.has(code));
-    const room = new Room(code, this.options.catalog, this.now, this.options.rng, solo, this.options.onGameStart, this.options.setTimer);
+    const room = new Room(code, this.options.catalog, this.now, this.options.rng, solo, this.options.onGameStart, this.options.setTimer, this.options.onGameEnd);
     this.rooms.set(code, room);
     return room;
   }
@@ -100,6 +105,11 @@ export class RoomManager {
       }
     }
     return removed;
+  }
+
+  /** Le compte d'un jeton de session, undefined si le jeton est absent, inconnu ou périmé. */
+  userFor(token: string | undefined) {
+    return this.options.accounts?.authenticate(token) ?? undefined;
   }
 
   connect(conn: Connection): Session {
@@ -182,10 +192,12 @@ export class Session {
         this.requireUnbound();
         const level = message.level === null ? null : campaignLevel(message.level);
         if (level === undefined) throw new ProtocolError("bad-message", "Niveau inconnu.");
+        // Un compte connecté joue sous son pseudo et ses résultats lui sont rattachés.
+        const user = this.manager.userFor(message.token);
         const room = this.manager.createRoom({ level });
         let joined: { playerId: string; token: string };
         try {
-          joined = room.join(this.conn, message.name, message.avatar);
+          joined = room.join(this.conn, user?.pseudo ?? message.name, message.avatar, user?.id);
           // Un niveau de campagne a tout ce qu'il faut : pas de salon.
           if (level) room.start();
         } catch (error) {

@@ -53,6 +53,9 @@ export class Room {
   readonly level: CampaignLevel | null;
   /** Chef de partie, voir updateLeader. */
   private leaderId: string | null = null;
+  /** Compte connecté de chaque joueur (identifiant de compte), pour inscrire ses résultats. */
+  private readonly playerUsers = new Map<string, number>();
+  private endReported = false;
   private readonly playerTokens = new Map<string, string>(); // jeton -> identifiant joueur
   private hostConn?: Connection;
   /** Dernier point de l'écran hôte sur l'extrait du tour (`at` : horloge de la salle), effacé à chaque écoute. */
@@ -68,6 +71,8 @@ export class Room {
     /** Appelé à chaque lancement de partie (journal du serveur). */
     private readonly onStart?: (room: Room) => void,
     private readonly setTimer: SetTimer = realTimer,
+    /** Appelé une fois à la fin de chaque partie (statistiques, scores). */
+    private readonly onEnd?: (room: Room) => void,
   ) {
     this.solo = !!solo;
     this.level = solo?.level ?? null;
@@ -84,7 +89,18 @@ export class Room {
   /** Lance la partie (salon, ou niveau de campagne qui n'en a pas). */
   start(): void {
     this.game.start();
+    this.endReported = false;
     this.onStart?.(this);
+  }
+
+  /** Catégories choisies (aucune : tout le catalogue). */
+  get selection(): readonly string[] {
+    return this.categories;
+  }
+
+  /** Compte rattaché à un joueur, undefined s'il joue sans compte. */
+  userOf(playerId: string): number | undefined {
+    return this.playerUsers.get(playerId);
   }
 
   touch(): void {
@@ -130,8 +146,9 @@ export class Room {
     this.touch();
   }
 
-  join(conn: Connection, name: string, avatar: number): { playerId: string; token: string } {
+  join(conn: Connection, name: string, avatar: number, userId?: number): { playerId: string; token: string } {
     const player = this.game.addPlayer(name, avatar);
+    if (userId !== undefined) this.playerUsers.set(player.id, userId);
     const token = randomUUID();
     this.playerTokens.set(token, player.id);
     this.attachPlayer(player.id, conn);
@@ -342,6 +359,14 @@ export class Room {
 
   /** Envoie l'état courant à l'hôte et à chaque joueur connecté. */
   broadcast(): void {
+    if (this.game.phase === "finished" && !this.endReported) {
+      this.endReported = true;
+      try {
+        this.onEnd?.(this);
+      } catch (error) {
+        console.error("Enregistrement de la fin de partie impossible :", error);
+      }
+    }
     this.updateLeader();
     this.scheduleAutoAdvance();
     const view = buildView(this.game, {

@@ -3,8 +3,11 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { existsSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import { resolve } from "node:path";
+import type { AccountStore } from "../accounts/accounts.js";
+import type { StatsStore } from "../accounts/stats.js";
 import type { LinkWatchState } from "../catalog/links.js";
 import type { Catalog } from "../catalog/store.js";
+import { registerAccountRoutes } from "./accounts.js";
 import { attachWebSocket } from "../net/ws.js";
 import type { RoomManager } from "../rooms/manager.js";
 
@@ -13,6 +16,9 @@ export interface AppOptions {
   rooms: RoomManager;
   /** État de la vérification quotidienne des liens Apple, affiché par /api/health. */
   links?: LinkWatchState;
+  /** Comptes et statistiques : sans eux, aucune route /api/auth, /api/me ni /api/leaderboard. */
+  accounts?: AccountStore;
+  stats?: StatsStore;
   logger?: boolean;
   /** Dossier du client compilé (client/dist). S'il existe, il est servi sur / avec repli vers index.html. */
   clientDir?: string;
@@ -24,8 +30,9 @@ export interface AppOptions {
  * Serveur HTTP. N'expose volontairement aucune route qui renvoie les titres, artistes ou années :
  * pendant une partie, ils ne sont révélés qu'après le placement (voir le moteur de jeu).
  */
-export function buildApp({ catalog, rooms, links, clientDir, logger = false, heartbeatMs }: AppOptions): FastifyInstance {
-  const app = Fastify({ logger });
+export function buildApp({ catalog, rooms, links, accounts, stats, clientDir, logger = false, heartbeatMs }: AppOptions): FastifyInstance {
+  // Derrière Traefik : l'adresse du client est dans X-Forwarded-For (journaux et limite d'essais).
+  const app = Fastify({ logger, trustProxy: true });
 
   app.get("/api/health", async () => ({
     status: "ok",
@@ -54,6 +61,8 @@ export function buildApp({ catalog, rooms, links, clientDir, logger = false, hea
       .map((i) => `http://${i!.address}:${port}`);
     return { urls };
   });
+
+  if (accounts && stats) registerAccountRoutes(app, { accounts, stats, catalog });
 
   attachWebSocket(app, rooms, heartbeatMs);
 

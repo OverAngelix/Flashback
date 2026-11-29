@@ -36,9 +36,10 @@ export type ClientMessage =
   /**
    * Partie solo sur un seul appareil, qui est à la fois écran et manette : une salle à un joueur,
    * sans écran hôte. `level` = identifiant d'un niveau de campagne (partie lancée tout de suite), ou
-   * null pour une partie libre (salon pour choisir les catégories).
+   * null pour une partie libre (salon pour choisir les catégories). `token` : jeton de session d'un
+   * compte connecté, pour inscrire le résultat à son nom (le pseudo du compte remplace alors `name`).
    */
-  | { type: "solo:create"; name: string; avatar: number; level: string | null }
+  | { type: "solo:create"; name: string; avatar: number; level: string | null; token?: string }
   | { type: "player:rejoin"; code: string; token: string }
   | { type: "host:setCategories"; categories: string[] }
   /** Nombre de cartes pour gagner (bornes MIN_CARDS_TO_WIN et MAX_CARDS_TO_WIN, vérifiées par le moteur). */
@@ -214,8 +215,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         ? { type: "player:join", code: m.code, name: m.name, avatar: m.avatar as number }
         : null;
     case "solo:create":
-      return isString(m.name, 64) && Number.isInteger(m.avatar) && (m.level === null || isString(m.level, 32))
-        ? { type: "solo:create", name: m.name, avatar: m.avatar as number, level: m.level as string | null }
+      return isString(m.name, 64) && Number.isInteger(m.avatar) && (m.level === null || isString(m.level, 32)) && (m.token === undefined || isString(m.token, 64))
+        ? { type: "solo:create", name: m.name, avatar: m.avatar as number, level: m.level as string | null, ...(m.token === undefined ? {} : { token: m.token }) }
         : null;
     case "host:setCategories":
       return Array.isArray(m.categories) && m.categories.length <= 40 && m.categories.every((c) => isString(c, 32))
