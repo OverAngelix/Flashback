@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import { useAccount } from "@/account";
 import { unlockAudio } from "@/audio";
 import { useSettings } from "@/settings";
 import VinylDisc from "@/components/VinylDisc.vue";
@@ -8,6 +9,7 @@ import { useConnection } from "@/net/connection";
 const router = useRouter();
 const connection = useConnection();
 const settings = useSettings();
+const account = useAccount();
 
 function hostGame() {
   // Ce clic débloque l'audio du navigateur : l'écran hôte jouera ensuite les extraits sans autre geste.
@@ -20,14 +22,27 @@ function hostGame() {
 <!-- Menu principal : le logo au centre, une boîte par destination. -->
 <template>
   <div class="menu">
-    <v-btn
-      :icon="settings.music ? 'mdi-volume-high' : 'mdi-volume-off'"
-      class="btn-ghost music"
-      size="default"
-      :title="settings.music ? 'Couper la musique' : 'Activer la musique'"
-      data-testid="music-toggle"
-      @click="settings.music = !settings.music"
-    />
+    <!-- Haut à droite, comme sur les autres sites : la musique, puis le compte tout à droite (facultatif, il servira aussi au multijoueur en ligne). -->
+    <div class="corner">
+      <v-btn
+        :icon="settings.music ? 'mdi-volume-high' : 'mdi-volume-off'"
+        class="btn-ghost"
+        size="default"
+        :title="settings.music ? 'Couper la musique' : 'Activer la musique'"
+        data-testid="music-toggle"
+        @click="settings.music = !settings.music"
+      />
+      <v-btn
+        class="btn-ghost account"
+        size="default"
+        :prepend-icon="account.state.pseudo ? 'mdi-account-circle' : 'mdi-account'"
+        :title="account.state.pseudo ? 'Mon compte' : 'Se connecter ou créer un compte'"
+        to="/compte"
+        data-testid="menu-account"
+      >
+        <span class="account-label">{{ account.state.pseudo ?? "Se connecter" }}</span>
+      </v-btn>
+    </div>
     <div class="logo">
       <div class="disc"><VinylDisc size="min(210px, 22dvh)" spinning /></div>
       <h1 class="display t-xl grad-text">Flashback</h1>
@@ -150,11 +165,29 @@ function hostGame() {
   margin: 0;
   font-size: clamp(1rem, 2.6vw, 1.3rem);
 }
-.music {
+.corner {
   position: fixed;
   top: 14px;
   right: 14px;
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Musique et compte : même hauteur (le bouton rond est aussi large que haut). */
+.corner .v-btn {
+  height: 48px !important;
+}
+.corner .v-btn--icon {
+  width: 48px !important;
+}
+.account {
+  max-width: min(50vw, 240px);
+}
+.account-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .notice {
   align-self: center;

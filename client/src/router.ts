@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
+import AccountView from "@/views/AccountView.vue";
 import HomeView from "@/views/HomeView.vue";
 import HostView from "@/views/HostView.vue";
+import LeaderboardView from "@/views/LeaderboardView.vue";
 import LegalView from "@/views/LegalView.vue";
 import PlayView from "@/views/PlayView.vue";
 import SettingsView from "@/views/SettingsView.vue";
@@ -16,6 +18,8 @@ export default createRouter({
     { path: "/settings", component: SettingsView },
     { path: "/solo", component: SoloView },
     { path: "/solo/play", component: SoloPlayView },
+    { path: "/compte", component: AccountView },
+    { path: "/classement", component: LeaderboardView },
     { path: "/legal", component: LegalView },
     // Lien direct vers une salle : /join/ABC234 pré-remplit le code.
     { path: "/join/:code", component: PlayView, props: true },

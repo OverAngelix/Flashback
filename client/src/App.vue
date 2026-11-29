@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import AppBackground from "@/components/AppBackground.vue";
 import NewsDialog from "@/components/NewsDialog.vue";
 import SplashScreen from "@/components/SplashScreen.vue";
+import { useAccount } from "@/account";
 import { menuMusic } from "@/menuMusic";
 import { useConnection } from "@/net/connection";
 import { useSettings } from "@/settings";
@@ -45,6 +46,8 @@ watchEffect(() => document.documentElement.classList.toggle("reduce-motion", set
 
 onMounted(async () => {
   document.addEventListener("visibilitychange", onVisible);
+  // Le jeton du compte a-t-il expiré depuis la dernière visite ?
+  void useAccount().check();
   // Page rechargée en cours de partie : on reprend là où on était.
   const resumed = connection.resume();
   if (resumed && route.path === "/") {

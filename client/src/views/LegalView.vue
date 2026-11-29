@@ -34,7 +34,7 @@ watch(() => route.hash, scrollToHash);
       <BrandMark class="mark" />
       <div>
         <h1 class="display t-md">Mentions légales et confidentialité</h1>
-        <p class="muted small">Dernière mise à jour : 25 novembre 2026</p>
+        <p class="muted small">Dernière mise à jour : 29 novembre 2026</p>
       </div>
     </header>
 
@@ -90,12 +90,27 @@ watch(() => route.hash, scrollToHash);
 
     <section id="confidentialite" class="panel glass">
       <h2 class="display">Confidentialité</h2>
-      <p>Flashback ne demande ni compte ni adresse e-mail, et n'utilise ni cookie, ni publicité, ni outil de mesure d'audience.</p>
+      <p>
+        Flashback se joue sans compte. Un compte est facultatif et ne demande ni adresse e-mail ni donnée personnelle autre qu'un pseudo ; le jeu n'utilise ni cookie, ni
+        publicité, ni outil de mesure d'audience.
+      </p>
       <h3 class="display">Pendant une partie</h3>
       <p>
-        Le serveur garde en mémoire, sans base de données, le code de la salle, le pseudo et l'avatar de chaque joueur, un jeton de reconnexion et le déroulement de
+        Le serveur garde en mémoire le code de la salle, le pseudo et l'avatar de chaque joueur, un jeton de reconnexion et le déroulement de
         la partie. Tout est effacé quand l'hôte ferme la salle, 30 minutes après le départ du dernier appareil, et à chaque redémarrage du serveur. Choisis un pseudo
         plutôt que ton vrai nom.
+      </p>
+      <h3 class="display">Statistiques de parties</h3>
+      <p>
+        Chaque partie lancée (solo, campagne ou à plusieurs) est enregistrée dans une base de données du serveur avec sa date, son mode, les catégories choisies et les
+        pseudos des joueurs, pour savoir combien de parties sont jouées. Ces lignes ne sont rattachées à aucun compte et ne contiennent ni adresse IP ni jeton.
+      </p>
+      <h3 class="display">Compte (facultatif)</h3>
+      <p>
+        Si tu crées un compte, la base du serveur garde ton pseudo, ton mot de passe sous forme de hachage bcrypt (il n'est jamais conservé en clair, mais l'éditeur peut le réinitialiser si tu le perds : voir Contact), la date de création, tes sessions de connexion (90 jours, seule une empreinte du jeton est gardée), tes étoiles
+        de campagne et ta plus longue frise en partie libre pour chaque sélection de catégories. Ton pseudo et ces scores sont publics : ils apparaissent au classement.
+        Les pseudos choquants sont refusés. Tu peux supprimer ton compte à tout moment depuis la page Compte (mot de passe demandé) : le compte, ses sessions et ses scores
+        sont alors effacés.
       </p>
       <h3 class="display">Journaux techniques</h3>
       <p>
@@ -104,11 +119,12 @@ watch(() => route.hash, scrollToHash);
         pas partagés et sont effacés à chaque mise à jour du serveur.
       </p>
       <h3 class="display">Sur ton appareil</h3>
-      <p>Le jeu enregistre dans le stockage local de ton navigateur (ce ne sont pas des cookies, et rien n'est envoyé ailleurs) :</p>
+      <p>Le jeu enregistre dans le stockage local de ton navigateur (ce ne sont pas des cookies) ; seul le jeton de connexion est envoyé au serveur du jeu, quand tu es connecté :</p>
       <ul>
         <li><code>flashback.session</code> : de quoi reprendre ta partie après un rechargement ;</li>
         <li><code>flashback.settings</code> : tes paramètres (volumes, animations, écran de démarrage, nom proposé) ;</li>
         <li><code>flashback.solo</code> : tes étoiles et records du mode solo ;</li>
+        <li><code>flashback.account</code> : ton pseudo et ton jeton de connexion, si tu as un compte ;</li>
         <li><code>flashback.news</code> : la dernière version des nouveautés que tu as vue.</li>
       </ul>
       <p>Tu peux tout supprimer en effaçant les données de ce site dans ton navigateur.</p>
@@ -119,7 +135,7 @@ watch(() => route.hash, scrollToHash);
       </p>
       <h3 class="display">Tes droits</h3>
       <p>
-        Ces traitements reposent sur l'intérêt légitime à faire fonctionner le jeu (RGPD, article 6.1.f), et les données restent hébergées en France. Pour exercer tes
+        Ces traitements reposent sur l'intérêt légitime à faire fonctionner le jeu (RGPD, article 6.1.f) et, pour le compte, sur ta demande de le créer (article 6.1.b), et les données restent hébergées en France. Pour exercer tes
         droits d'accès, de rectification ou d'effacement, passe par <router-link :to="{ hash: '#contact' }">Contact</router-link>. Tu peux aussi adresser une
         réclamation à la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.
       </p>

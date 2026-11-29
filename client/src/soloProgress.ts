@@ -1,5 +1,8 @@
 import { effectScope, reactive, watch } from "vue";
-import { CAMPAIGN, type CampaignLevel } from "@server/game/campaign";
+import { CAMPAIGN, starsFor, type CampaignLevel } from "@server/game/campaign";
+import { selectionKey } from "@server/catalog/types";
+
+export { selectionKey, starsFor };
 
 /**
  * Progression en solo, gardée dans le navigateur (pas de comptes) : les étoiles de chaque niveau de
@@ -37,18 +40,12 @@ export function parseProgress(raw: string | null): SoloProgress {
   return progress;
 }
 
-/** Étoiles d'une fin de niveau : une par vie restante si le niveau est réussi, aucune sinon. */
-export const starsFor = (won: boolean, lives: number): number => (won ? Math.max(1, Math.min(3, lives)) : 0);
-
 /** Le premier niveau est ouvert ; chacun des suivants s'ouvre quand le précédent est réussi. */
 export function isUnlocked(index: number, stars: Readonly<Record<string, number>>, levels: readonly CampaignLevel[] = CAMPAIGN): boolean {
   if (index <= 0) return true;
   const previous = levels[index - 1];
   return !!previous && (stars[previous.id] ?? 0) > 0;
 }
-
-/** Clé de record d'une sélection : les catégories triées, ou « all » pour tout le catalogue. */
-export const selectionKey = (categories: readonly string[]): string => (categories.length ? [...categories].sort().join("+") : "all");
 
 /** Garde le meilleur nombre d'étoiles du niveau. Renvoie vrai s'il s'améliore. */
 export function recordStars(progress: SoloProgress, levelId: string, stars: number): boolean {

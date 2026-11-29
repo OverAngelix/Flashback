@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { playTestTone } from "@/audio";
 import BrandMark from "@/components/BrandMark.vue";
+import { useAccount } from "@/account";
 import { useConnection } from "@/net/connection";
 import { useSettings } from "@/settings";
 import { MAX_NAME_LENGTH } from "@server/game/types";
@@ -10,6 +11,7 @@ import { MAX_NAME_LENGTH } from "@server/game/types";
 const router = useRouter();
 const settings = useSettings();
 const connection = useConnection();
+const account = useAccount();
 
 /** Le curseur travaille en pourcentage, les réglages en 0 à 1. */
 const volume = computed({
@@ -86,6 +88,19 @@ function forgetSession() {
           <div class="muted small">Affiche le logo animé au chargement.</div>
         </div>
         <v-switch v-model="settings.splash" color="primary" hide-details inset data-testid="setting-splash" />
+      </div>
+    </section>
+
+    <section class="panel glass">
+      <h2 class="display">Compte</h2>
+      <div class="row">
+        <div class="txt">
+          <div class="name">{{ account.state.pseudo ?? "Pas de compte" }}</div>
+          <div class="muted small">
+            {{ account.state.pseudo ? "Ta progression et tes records suivent ton compte." : "Facultatif : garde ta campagne et tes records, et apparais au classement." }}
+          </div>
+        </div>
+        <v-btn class="btn-ghost" size="default" prepend-icon="mdi-account" to="/compte" data-testid="setting-account">{{ account.state.pseudo ? "Mon compte" : "Se connecter" }}</v-btn>
       </div>
     </section>
 

@@ -216,12 +216,13 @@ export function createConnection(deps: ConnectionDeps) {
 
     /**
      * Crée une partie solo (cet appareil est écran et manette) : un niveau de campagne, lancé tout de
-     * suite, ou une partie libre (`level` null) qui commence par le choix des catégories.
+     * suite, ou une partie libre (`level` null) qui commence par le choix des catégories. `token` :
+     * jeton du compte connecté, pour que le résultat soit inscrit à son nom.
      */
-    createSolo(level: string | null, name: string, avatar: number) {
+    createSolo(level: string | null, name: string, avatar: number, token?: string) {
       reset();
       clearNotices();
-      send({ type: "solo:create", name, avatar, level });
+      send({ type: "solo:create", name, avatar, level, ...(token ? { token } : {}) });
     },
 
     join(code: string, name: string, avatar: number) {

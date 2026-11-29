@@ -1,9 +1,10 @@
 import { useRouter } from "vue-router";
 import type { ClientMessage } from "@server/net/protocol";
+import { useAccount } from "@/account";
 import { useConnection } from "@/net/connection";
 import { useSettings } from "@/settings";
 
-/** Nom du joueur seul : celui des réglages, sinon un nom par défaut (personne d'autre ne le voit). */
+/** Nom du joueur seul : le pseudo du compte connecté (le serveur l'impose), celui des réglages, sinon un nom par défaut (personne d'autre ne le voit). */
 const SOLO_NAME = "Toi";
 
 /**
@@ -13,9 +14,10 @@ const SOLO_NAME = "Toi";
 export function useSoloStart() {
   const connection = useConnection();
   const settings = useSettings();
+  const account = useAccount();
   const router = useRouter();
   return (level: string | null, then: ClientMessage[] = []) => {
-    connection.createSolo(level, settings.playerName || SOLO_NAME, 0);
+    connection.createSolo(level, account.state.pseudo || settings.playerName || SOLO_NAME, 0, account.state.token ?? undefined);
     for (const message of then) connection.send(message);
     void router.push("/solo/play");
   };
