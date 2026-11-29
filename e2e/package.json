@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node flow.mjs"
+    "test": "node flow.mjs",
+    "captures": "node captures.mjs"
   },
   "dependencies": {
     "jsqr": "^1.4.0",
