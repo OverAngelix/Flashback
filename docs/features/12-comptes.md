@@ -32,7 +32,7 @@ Ajouter un niveau à la campagne : à la fin de `CAMPAIGN` seulement, avec une n
 ## Client
 
 - [x] `account.ts` : état du compte (`flashback.account` dans `localStorage`), connexion, création, déconnexion, suppression, reprise de la progression, vérification du jeton au démarrage (une panne réseau ne déconnecte pas)
-- [x] `AccountView` (`/compte`) : connexion / création, messages du serveur, résumé de la reprise de progression, suppression avec mot de passe
+- [x] `AccountView` (`/compte`) : connexion / création (puis retour direct à l'accueil), messages du serveur ; une fois connecté, trois blocs : profil avec déconnexion, « Ma progression » (étoiles, niveaux réussis, meilleure frise), « Zone sensible » (suppression avec mot de passe). Pas de lien vers le classement (il reste sur le menu solo)
 - [x] Menu solo : à gauche la partie libre puis la boîte Campagne (les niveaux ont leur propre page `/solo/campagne`), à droite les scores (`LeaderboardPreview`, cinq meilleures frises sur tout le catalogue, un clic ouvre `/classement`) ; une seule colonne sous 700 px. Les douze niveaux ne sont plus mêlés à la partie libre et au classement, ce qui prêtait à confusion
 - [x] `LeaderboardView` (`/classement`) : une pastille par sélection jouée, s'ouvre sur la plus jouée si « Tout le catalogue » est vide
 - [x] Pastille de rang `RankBadge` (or, argent, bronze, puis verre) dans le classement
