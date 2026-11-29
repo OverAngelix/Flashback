@@ -66,17 +66,46 @@ kubectl -n dev logs deploy/flashback-server | grep "Base de données"
 
 `fsGroup: 1000` donne à l'utilisateur `node` de l'image le droit d'écrire dans le volume ; sans lui, le serveur s'arrête au démarrage (`unable to open database file`).
 
-**Consulter les statistiques** (une ligne de `stats` par partie lancée ; lecture seule, le jeu peut tourner pendant ce temps) :
+**Consulter les statistiques** (lecture seule, le jeu peut tourner pendant ce temps). Une ligne de `stats` par partie lancée, à partir de la mise en ligne de la version avec les comptes : avant, rien n'était enregistré. Les dates sont en UTC.
+
+Parties par jour et par mode, et nombre de comptes :
 
 ```bash
 kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e "
 const db = new (require('node:sqlite').DatabaseSync)('/app/db/flashback.db', { readOnly: true });
-console.table(db.prepare('SELECT substr(played_at,1,10) AS jour, mode, COUNT(*) AS parties FROM stats GROUP BY jour, mode ORDER BY jour DESC LIMIT 30').all());
+console.table(db.prepare('SELECT substr(played_at,1,10) AS jour, mode, COUNT(*) AS parties FROM stats GROUP BY jour, mode ORDER BY jour DESC, mode LIMIT 42').all());
 console.log(db.prepare('SELECT COUNT(*) AS comptes FROM users').get());
 "
 ```
 
-Une partie par ligne : pour la liste brute (pseudos et catégories), remplacer la requête par `SELECT * FROM stats ORDER BY id DESC LIMIT 20`.
+Les 10 dernières parties (`players` est une liste JSON de pseudos, `categories` vide = tout le catalogue) :
+
+```bash
+kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e "
+const db = new (require('node:sqlite').DatabaseSync)('/app/db/flashback.db', { readOnly: true });
+console.table(db.prepare('SELECT id, mode, players, categories, level, played_at FROM stats ORDER BY id DESC LIMIT 10').all());
+"
+```
+
+Toutes les parties, de la plus récente à la plus ancienne, avec le total (la liste peut devenir longue : pour la lire à tête reposée, ajouter `| less` ou voir la copie de la base plus bas) :
+
+```bash
+kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e "
+const db = new (require('node:sqlite').DatabaseSync)('/app/db/flashback.db', { readOnly: true });
+console.table(db.prepare('SELECT id, mode, players, categories, level, played_at FROM stats ORDER BY id DESC').all());
+console.log(db.prepare('SELECT COUNT(*) AS parties_au_total FROM stats').get());
+"
+```
+
+Comptes et classement (ne jamais sélectionner `password_hash`) :
+
+```bash
+kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e "
+const db = new (require('node:sqlite').DatabaseSync)('/app/db/flashback.db', { readOnly: true });
+console.table(db.prepare('SELECT id, pseudo, created_at FROM users ORDER BY id').all());
+console.table(db.prepare('SELECT u.pseudo, s.selection, s.score FROM score_solo_users s JOIN users u ON u.id = s.user_id ORDER BY s.score DESC LIMIT 10').all());
+"
+```
 
 **Le volume survit aux déploiements.** Un `PersistentVolumeClaim` existe indépendamment des pods : quand Keel remplace le pod par une nouvelle image, le même volume est remonté et la base est intacte. Elle n'est perdue que si le volume est supprimé : `kubectl delete pvc flashback-db`, `kubectl delete -f .` dans le dossier (qui contient `pvc.yaml`) ou la suppression du namespace. Avec `local-path`, supprimer le volume efface aussi les données du disque. Pour appliquer, toujours `kubectl apply`, jamais `kubectl delete -f`.
 
