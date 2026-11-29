@@ -917,9 +917,15 @@ try {
   ok("compte : un pseudo choquant est refusé avec un message");
   await fill("account-pseudo-input", "Testeur");
   await solo.click(sel("account-submit"));
-  await painted(solo, sel("account-profile"), "profil après création");
+  // Connecté : retour direct à l'accueil, où le bouton du compte porte le pseudo.
+  await painted(solo, sel("menu-account"), "accueil après création");
+  if (new URL(solo.url()).pathname !== "/") throw new Error("la création du compte devrait ramener à l'accueil : " + solo.url());
+  if (!(await text(solo, sel("menu-account"))).includes("Testeur")) throw new Error("le bouton du compte devrait afficher le pseudo");
+  await solo.click(sel("menu-account"));
+  await painted(solo, sel("account-profile"), "profil du compte");
   if ((await text(solo, sel("account-pseudo"))) !== "Testeur") throw new Error("pseudo affiché inattendu");
-  await painted(solo, sel("account-notice"), "reprise de la progression");
+  await painted(solo, sel("account-progress"), "progression du compte");
+  if (await solo.$(sel("account-leaderboard"))) throw new Error("le classement ne devrait plus être dans le compte");
   await shot(solo, "26-account-profile");
   // La progression du navigateur (étoiles du niveau 1, record de partie libre) est dans le compte.
   const mine = await solo.evaluate(async () => {
@@ -929,7 +935,7 @@ try {
   if (!(mine.progress.stars["premiers-pas"] >= 2) || !(Math.max(0, ...Object.values(mine.progress.records)) >= 2)) throw new Error("progression non reprise : " + JSON.stringify(mine));
   ok("compte : création depuis l'accueil, la campagne et le record du navigateur sont repris dans le compte");
 
-  await solo.click(sel("account-leaderboard"));
+  await go(solo, BASE + "/classement");
   await painted(solo, sel("board-rows"), "classement");
   // Sans score pour tout le catalogue, le classement s'ouvre sur la sélection la plus jouée (ici celle de la partie libre).
   if (!(await text(solo, sel("board-rows"))).includes("Testeur")) throw new Error("le joueur devrait être au classement");
