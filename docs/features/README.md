@@ -19,6 +19,7 @@ Pour comprendre le jeu dans son ensemble avant d'entrer dans le détail : [vue-d
 | 09 | Groove (jouer pendant le tour des autres) | Terminé | [09-groove.md](09-groove.md) |
 | 10 | Solo (partie libre et campagne) | Terminé (validé sur appareils) | [10-solo.md](10-solo.md) |
 | 11 | Commentateur (écran hôte) | Bêta (voix provisoires) | [11-commentateur.md](11-commentateur.md) |
+| 12 | Comptes, base de données et classement | Fait (volume à créer sur le VPS) | [12-comptes.md](12-comptes.md) |
 
 Statuts : À faire · En cours · Terminé · V2 (reporté).
 
@@ -47,3 +48,4 @@ Statuts : À faire · En cours · Terminé · V2 (reporté).
 - Solo, sur un seul appareil (écran et manette) : partie libre (catégories au choix, 3 vies, record par sélection) et campagne de 12 niveaux à thème (titres tirés au sort, 3 vies, une étoile par vie restante, un niveau réussi ouvre le suivant). Progression gardée dans le navigateur.
 - Commentateur : voix enregistrées (pas de synthèse vocale en direct), banque de phrases sans prénoms, sur l'écran hôte seulement, en bêta : coupé par défaut, activable dans le salon.
 - Groove : pendant le tour d'un autre, chacun voit sa frise sur son écran et peut y placer le titre, une fois, avant lui ; un placement juste rapporte un point groove (logo : boule disco). Les points groove sont uniquement pour le style : ils ne comptent ni pour la victoire ni pour départager une égalité.
+- Comptes (facultatifs) : pseudo + mot de passe (bcrypt), sans e-mail, base SQLite dans un volume. Elle garde les comptes, les parties lancées par jour et par mode (`stats`), les étoiles de campagne (`campagne_user`, une colonne par niveau) et les meilleures frises en partie libre (`score_solo_users`, classement). Les pseudos choquants sont refusés. La progression du navigateur est reprise dans le compte à la connexion. Détail : [12-comptes.md](12-comptes.md).

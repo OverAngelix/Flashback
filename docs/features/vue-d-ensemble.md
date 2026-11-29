@@ -32,12 +32,16 @@ Les titres, artistes et années du titre en cours ne quittent jamais le serveur 
 
 ## Le solo
 
-Depuis la boîte « Solo » (`/solo`), sur un seul appareil qui joue lui-même l'extrait. Même déroulement qu'une partie, sans écran hôte, sans groove ni récapitulatif, avec **3 vies** : chaque erreur (ou tour passé) en coûte une.
+Depuis la boîte « Solo » (`/solo`), qui sépare la Partie libre, la Campagne (ses niveaux ont leur page) et les scores, sur un seul appareil qui joue lui-même l'extrait. Même déroulement qu'une partie, sans écran hôte, sans groove ni récapitulatif, avec **3 vies** : chaque erreur (ou tour passé) en coûte une.
 
 - **Partie libre** : on choisit ses catégories, puis on va le plus loin possible ; la partie s'arrête après la troisième erreur. Score : la longueur de la frise, avec un record par sélection.
 - **Campagne** : 12 niveaux à thème (Premiers pas, Tour du monde, Pop… jusqu'au Grand final), chacun avec ses catégories et une frise à réunir (5 à 10 cartes). Titres tirés au sort à chaque essai. Chaque niveau se présente avant son premier titre (numéro, thème, cartes à réunir), son nom reste affiché pendant le jeu. Niveau réussi si la frise est complète avant la troisième erreur ; une étoile par vie restante (★★★ sans erreur). Réussir un niveau ouvre le suivant.
 
-Étoiles et records sont gardés dans le navigateur. Détail : [10-solo.md](10-solo.md).
+Étoiles et records sont gardés dans le navigateur, et dans le compte si on est connecté. Détail : [10-solo.md](10-solo.md).
+
+## Le compte (facultatif)
+
+Depuis l'accueil (en haut à droite), on peut créer un compte avec un pseudo et un mot de passe, sans e-mail. Il garde la campagne et les meilleures frises de la partie libre, ce qui donne un **classement** (`/classement`) par sélection de catégories, accessible depuis le menu solo. Ce que le navigateur avait déjà est repris dans le compte à la première connexion. Les pseudos choquants sont refusés. Sans e-mail, un mot de passe perdu se récupère en contactant l'éditeur. Sans compte, tout marche comme avant. Le serveur compte aussi chaque partie lancée (solo, campagne, multi) par jour. Détail : [12-comptes.md](12-comptes.md).
 
 ## Règles de victoire
 
@@ -65,7 +69,7 @@ Depuis la boîte « Solo » (`/solo`), sur un seul appareil qui joue lui-même l
 
 ## Paramètres (par navigateur)
 
-Volume des extraits, musique de menu (activée, volume), animations réduites, écran de démarrage, nom proposé par défaut pour rejoindre, oubli de la partie mémorisée.
+Volume des extraits, musique de menu (activée, volume), animations réduites, écran de démarrage, nom proposé par défaut pour rejoindre, compte, oubli de la partie mémorisée.
 
 ## État d'avancement
 
@@ -76,6 +80,7 @@ Volume des extraits, musique de menu (activée, volume), animations réduites, �
 | Groove | Terminé | — |
 | Commentateur | Bêta, voix provisoires | Enregistrer les 41 phrases |
 | Solo (partie libre, campagne) | Terminé | Choix de l'avatar |
+| Comptes et classement | Fait, volume à créer sur le VPS | Rattacher les parties multi aux comptes, filtrer les noms en salle, classement de la campagne |
 | Mode local (hôte + manettes) | Jouable de bout en bout, tourne seul une fois lancé | Mise en évidence des cartes gagnées |
 | Interface | Terminé | Sons d'interface |
 | Catalogue | 2234 titres en jeu | Relancer le recoupement MusicBrainz sur les nouveaux titres, relire les années restantes |

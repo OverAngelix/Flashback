@@ -24,7 +24,7 @@ Différences avec SDPC :
 
 - **L'image client se construit depuis la racine du dépôt** (`docker build -f client/docker/Dockerfile .`) : le client importe les types du protocole depuis `server/src` (alias `@server`). Les exclusions sont dans `client/docker/Dockerfile.dockerignore`.
 - **Deux chemins vont au serveur** : `/api` et `/ws` (WebSocket). Traefik relaie le WebSocket sans réglage ; le client passe en `wss://` de lui-même en HTTPS. nginx répond 502 sur ces chemins si la route manque.
-- **Ni base de données, ni médias** : `catalog.json` est dans l'image. Extraits et pochettes sont lus par les navigateurs directement chez Apple ; le serveur doit pouvoir joindre `itunes.apple.com` et le CDN d'Apple pour vérifier les liens.
+- **Une base SQLite, pas de médias** : le catalogue (`catalog.json`) est dans l'image, mais les comptes, statistiques et scores sont dans un fichier `flashback.db` sur un volume (voir « Base de données » ci-dessous). Extraits et pochettes sont lus par les navigateurs directement chez Apple ; le serveur doit pouvoir joindre `itunes.apple.com` et le CDN d'Apple pour vérifier les liens.
 - **Pas de sous-domaine d'API** : seule l'`IngressRoute` du client existe.
 
 ## Sur le VPS
@@ -48,6 +48,64 @@ Le middleware `https-redirect` du namespace `dev` existe déjà (créé pour SDP
 cd /home/deploy/apps-k3s/flashback-server && kubectl apply -f .
 cd /home/deploy/apps-k3s/flashback-client && kubectl apply -f .
 ```
+
+## Base de données (comptes, statistiques, classement)
+
+Un fichier SQLite `/app/db/flashback.db`, créé au premier démarrage (les tables aussi, par migrations), sur un volume K3s (`docs/deploy/flashback-server/pvc.yaml`, 1 Gi, classe `local-path` par défaut). Sans ce volume, la base serait perdue à chaque nouvelle image.
+
+**Première mise en place (avant de pousser la version avec les comptes)** :
+
+```bash
+cd /home/deploy/apps-k3s/flashback-server
+# copier pvc.yaml et le nouveau deployment.yaml (volume + fsGroup 1000), puis :
+kubectl apply -f pvc.yaml
+kubectl apply -f deployment.yaml
+kubectl -n dev get pvc flashback-db      # Bound (ou Pending jusqu'au premier pod : normal avec local-path)
+kubectl -n dev logs deploy/flashback-server | grep "Base de données"
+```
+
+`fsGroup: 1000` donne à l'utilisateur `node` de l'image le droit d'écrire dans le volume ; sans lui, le serveur s'arrête au démarrage (`unable to open database file`).
+
+**Consulter les statistiques** (une ligne de `stats` par partie lancée ; lecture seule, le jeu peut tourner pendant ce temps) :
+
+```bash
+kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e "
+const db = new (require('node:sqlite').DatabaseSync)('/app/db/flashback.db', { readOnly: true });
+console.table(db.prepare('SELECT substr(played_at,1,10) AS jour, mode, COUNT(*) AS parties FROM stats GROUP BY jour, mode ORDER BY jour DESC LIMIT 30').all());
+console.log(db.prepare('SELECT COUNT(*) AS comptes FROM users').get());
+"
+```
+
+Une partie par ligne : pour la liste brute (pseudos et catégories), remplacer la requête par `SELECT * FROM stats ORDER BY id DESC LIMIT 20`.
+
+**Le volume survit aux déploiements.** Un `PersistentVolumeClaim` existe indépendamment des pods : quand Keel remplace le pod par une nouvelle image, le même volume est remonté et la base est intacte. Elle n'est perdue que si le volume est supprimé : `kubectl delete pvc flashback-db`, `kubectl delete -f .` dans le dossier (qui contient `pvc.yaml`) ou la suppression du namespace. Avec `local-path`, supprimer le volume efface aussi les données du disque. Pour appliquer, toujours `kubectl apply`, jamais `kubectl delete -f`.
+
+**Mot de passe perdu** (pas d'e-mail : le joueur vous contacte). Le pseudo se donne en minuscules, sans accents ni espaces ni ponctuation (« Jean-Luc » devient `jeanluc`) ; le nouveau mot de passe fait 8 caractères au moins. Ses sessions sont fermées, il devra se reconnecter :
+
+```bash
+kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e "
+const { DatabaseSync } = require('node:sqlite'); const bcrypt = require('bcryptjs');
+const db = new DatabaseSync('/app/db/flashback.db');
+const pseudo = 'ana', motDePasse = 'NouveauMdp123';
+const u = db.prepare('SELECT id FROM users WHERE pseudo_key = ?').get(pseudo);
+if (!u) throw new Error('Aucun compte à ce pseudo');
+db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(motDePasse, 12), u.id);
+db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+console.log('Mot de passe réinitialisé');
+"
+```
+
+Donnez ensuite le mot de passe au joueur, qui peut se connecter avec.
+
+**Sauvegarde** : le fichier est en mode WAL, donc copier aussi `flashback.db-wal`, ou mieux une copie cohérente :
+
+```bash
+kubectl -n dev exec deploy/flashback-server -- node --disable-warning=ExperimentalWarning -e \
+  "new (require('node:sqlite').DatabaseSync)('/app/db/flashback.db').exec(\"VACUUM INTO '/app/db/backup.db'\")"
+kubectl -n dev cp $(kubectl -n dev get pod -l app=flashback-server -o name | cut -d/ -f2):/app/db/backup.db ./flashback-backup-$(date +%F).db
+```
+
+À faire de temps en temps : les comptes n'existent que dans ce fichier.
 
 ## Catalogue et liens Apple
 

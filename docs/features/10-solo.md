@@ -21,7 +21,9 @@ Décisions : 3 vies dans les deux modes (une vie perdue par erreur) ; titres de 
 ## Interface
 
 - [x] Menu : boîte « Solo » (rangée Héberger, Rejoindre, Solo ; puis Multijoueur et Paramètres)
-- [x] `/solo` (`SoloView`) : partie libre (avec la meilleure frise), carte de la campagne (numéro, thème, taille de la frise, étoiles, cadenas, total sur 36)
+- [x] `/solo` (`SoloView`) : trois choses distinctes pour ne pas les confondre : à gauche **Partie libre** (« Jouer » démarre tout de suite ; meilleure frise et dernière partie) puis, dessous, **Campagne** (total d'étoiles sur 36, bouton « Niveaux »), et à droite les **scores** (cinq meilleures frises, un clic ouvre le classement)
+- [x] Menu solo en paysage sur téléphone : tient sans défilement de 300 à 430 px de haut (cartes et scores resserrés, descriptions masquées sous 340 px) ; en portrait, une colonne qui défile. Vérifié par le test de bout en bout (844x390 et 740x300)
+- [x] `/solo/campagne` (`CampaignView`) : les douze niveaux (numéro, thème, taille de la frise, étoiles, cadenas, total sur 36) ; abandonner ou quitter un niveau y ramène
 - [x] `/solo/play` (`SoloPlayView`) : salon de la partie libre (catégories, record de la sélection), tour (`PlayTurn` avec `audio-url` : l'appareil joue l'extrait pendant le geste, un anneau autour du bouton « Écouter » tourne pendant le chargement puis montre la progression, avec les secondes restantes dans le bouton ; cœurs et « 3 / 5 cartes » en haut), révélation (cœurs, « Continuer » ou « Voir le résultat »), fin (étoiles ou record, frise, Rejouer / Réessayer, Niveau suivant, Menu solo)
 - [x] Abandon en cours de partie avec confirmation ; rechargement : reprise de la partie
 - [x] Progression : `src/soloProgress.ts` (`localStorage`, meilleure note par niveau, record par sélection, dernier score de la partie libre, déblocage), testée
