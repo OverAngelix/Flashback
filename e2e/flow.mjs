@@ -7,7 +7,8 @@
  * Les captures d'écran sont écrites dans e2e/shots/ (ignoré par git).
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
 import puppeteer from "puppeteer-core";
@@ -27,7 +28,8 @@ for (const f of ["server/dist/index.js", "client/dist/index.html"]) {
 }
 
 // Le vrai serveur, sur un port dédié.
-const server = spawn("node", ["dist/index.js"], { cwd: ROOT + "server", env: { ...process.env, PORT } });
+const server = spawn("node", ["dist/index.js"], { cwd: ROOT + "server", // Base SQLite jetable : le test ne touche jamais à la vraie.
+  env: { ...process.env, PORT, FLASHBACK_DB: mkdtempSync(tmpdir() + "/flashback-e2e-") + "/test.db" } });
 await new Promise((resolve, reject) => {
   const timer = setTimeout(() => reject(new Error("Le serveur n'a pas démarré.")), 10000);
   server.stdout.on("data", (d) => String(d).includes("titres chargés") && (clearTimeout(timer), resolve()));
@@ -727,20 +729,60 @@ try {
   await solo.waitForFunction(() => !document.querySelector('[data-testid="news"]'));
   await solo.waitForSelector(sel("menu-solo"));
   await solo.click(sel("menu-solo"));
-  await painted(solo, sel("level-premiers-pas"), "menu solo");
+  // Menu solo : trois choses distinctes. À gauche la partie libre puis, dessous, la campagne ; à droite les scores.
+  await painted(solo, sel("solo-free"), "menu solo");
+  await painted(solo, sel("solo-campaign"), "entrée campagne");
+  await painted(solo, sel("solo-leaderboard"), "scores");
+  const soloLayout = await solo.evaluate(() => {
+    const box = (id) => { const r = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+    return { free: box("solo-free"), campaign: box("solo-campaign"), board: box("solo-leaderboard") };
+  });
+  if (!(soloLayout.campaign.top > soloLayout.free.bottom)) throw new Error("la campagne devrait être sous la partie libre : " + JSON.stringify(soloLayout));
+  if (!(soloLayout.board.left > soloLayout.free.right && soloLayout.board.left > soloLayout.campaign.right)) throw new Error("les scores devraient être à droite : " + JSON.stringify(soloLayout));
+  if (!(await solo.$(sel("solo-leaderboard-empty")))) throw new Error("sans score, les scores devraient inviter à jouer");
+  /** Partie libre et campagne : même hauteur, et ensemble exactement la hauteur des scores. */
+  const equalColumns = async () => {
+    // Le pointeur resté sur une boîte la soulève de 3 px au survol : on l'écarte avant de mesurer.
+    await solo.mouse.move(2, 2);
+    await sleep(350);
+    return solo.evaluate(() => {
+    const card = (id) => document.querySelector(`[data-testid="${id}"]`).closest(".s-card").getBoundingClientRect();
+    const f = card("solo-free"), c = card("solo-campaign"), b = document.querySelector('[data-testid="solo-leaderboard"]').getBoundingClientRect();
+    return { same: Math.abs(f.height - c.height) <= 1, aligned: Math.abs(f.top - b.top) <= 1 && Math.abs(c.bottom - b.bottom) <= 1, f: Math.round(f.height), c: Math.round(c.height), left: [Math.round(f.top), Math.round(c.bottom)], right: [Math.round(b.top), Math.round(b.bottom)] };
+  });
+  };
+  let cols = await equalColumns();
+  if (!cols.same || !cols.aligned) throw new Error("partie libre et campagne devraient avoir la même hauteur, égale à celle des scores : " + JSON.stringify(cols));
+  await assertFits(solo, "menu solo à 1280x720");
+  await shot(solo, "16-solo-menu");
+  // La campagne a sa propre page.
+  await solo.click(sel("solo-campaign"));
+  await painted(solo, sel("level-premiers-pas"), "campagne");
   if (await solo.$eval(sel("level-premiers-pas"), (e) => e.disabled)) throw new Error("le premier niveau devrait être ouvert");
   if (!(await solo.$eval(sel("level-tour-du-monde"), (e) => e.disabled))) throw new Error("le deuxième niveau devrait être fermé");
   if ((await text(solo, sel("campaign-total"))) !== "0/36") throw new Error("total d'étoiles inattendu : " + (await text(solo, sel("campaign-total"))));
-  await assertFits(solo, "menu solo à 1280x720");
-  await shot(solo, "16-solo-menu");
-  ok("solo : menu avec la partie libre et la campagne, seul le premier niveau est ouvert");
+  await assertFits(solo, "campagne à 1280x720");
+  await shot(solo, "16a-campaign");
+  ok("solo : partie libre, campagne dessous, scores à droite ; la campagne a sa page et n'ouvre que son premier niveau");
 
   // Campagne, niveau 1 (5 cartes) : une erreur volontaire, puis sans faute. Passer en mobile
   // recharge la page : on la rouvre explicitement avant de cliquer.
   await solo.setViewport(phone);
   await go(solo, BASE + "/solo");
-  await painted(solo, sel("level-premiers-pas"), "menu solo sur téléphone");
-  await assertFits(solo, "menu solo en paysage");
+  await painted(solo, sel("solo-campaign"), "menu solo sur téléphone");
+  await assertFits(solo, "menu solo en paysage", { vertical: true });
+  await shot(solo, "16b-solo-menu-phone");
+  cols = await equalColumns();
+  if (!cols.same || !cols.aligned) throw new Error("menu solo en paysage : cartes de même hauteur, alignées sur les scores : " + JSON.stringify(cols));
+  // Même à 740x300 (barre d'adresse comprise) : le menu solo tient sans défilement.
+  await solo.setViewport({ width: 740, height: 300, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await sleep(300);
+  await assertFits(solo, "menu solo à 740x300", { vertical: true });
+  await shot(solo, "16c-solo-menu-740x300");
+  await solo.setViewport(phone);
+  await go(solo, BASE + "/solo/campagne");
+  await painted(solo, sel("level-premiers-pas"), "campagne sur téléphone");
+  await assertFits(solo, "campagne en paysage");
   await solo.click(sel("level-premiers-pas"));
   // Un niveau démarre tout de suite : une fiche dit d'abord lequel c'est.
   await painted(solo, sel("solo-intro-go"), "présentation du niveau 1");
@@ -802,12 +844,15 @@ try {
   // Le dialogue grandit en s'ouvrant : un clic trop tôt peut tomber sur le fond, ce qui l'annule.
   await sleep(300);
   await solo.click(sel("solo-leave-confirm-ok"));
-  await painted(solo, sel("level-tour-du-monde"), "menu solo après le niveau 1");
+  await painted(solo, sel("level-tour-du-monde"), "campagne après le niveau 1 (abandon ramène à la carte)");
   if (await solo.$eval(sel("level-tour-du-monde"), (e) => e.disabled)) throw new Error("le niveau 2 devrait être ouvert");
   if ((await text(solo, sel("campaign-total"))) !== `${stars}/36`) throw new Error("les étoiles du niveau 1 ne sont pas comptées");
-  await assertFits(solo, "menu solo en paysage");
+  await assertFits(solo, "campagne en paysage");
   await shot(solo, "20-solo-menu-progress");
   ok("solo : le niveau 2 s'ouvre, les étoiles sont gardées");
+  // Retour au menu solo par la flèche de la campagne.
+  await solo.click(sel("campaign-back"));
+  await painted(solo, sel("solo-free"), "menu solo depuis la campagne");
 
   // Partie libre : catégorie Français, un titre juste puis des erreurs volontaires.
   await solo.click(sel("solo-free"));
@@ -836,11 +881,77 @@ try {
   // Rechargement : étoiles, meilleur score et dernier score sont gardés par le navigateur.
   await go(solo, BASE + "/solo");
   await painted(solo, sel("solo-last"), "dernier score après rechargement");
-  if ((await text(solo, sel("campaign-total"))) !== `${stars}/36`) throw new Error("étoiles perdues au rechargement : " + (await text(solo, sel("campaign-total"))));
-  if (await solo.$eval(sel("level-tour-du-monde"), (e) => e.disabled)) throw new Error("le niveau 2 s'est refermé au rechargement");
+  if ((await text(solo, sel("solo-campaign-stars"))) !== `${stars}/36`) throw new Error("étoiles perdues au rechargement : " + (await text(solo, sel("solo-campaign-stars"))));
   if (!(await text(solo, sel("solo-best"))).includes("2cartes")) throw new Error("meilleur score perdu : " + (await text(solo, sel("solo-best"))));
   await shot(solo, "23-solo-menu-after-reload");
+  await go(solo, BASE + "/solo/campagne");
+  await painted(solo, sel("level-tour-du-monde"), "campagne après rechargement");
+  if (await solo.$eval(sel("level-tour-du-monde"), (e) => e.disabled)) throw new Error("le niveau 2 s'est refermé au rechargement");
   ok("solo : après rechargement, étoiles, niveau ouvert, meilleur et dernier score sont toujours là");
+
+  // --- Compte : création depuis l'accueil, reprise de la progression du navigateur, classement ---
+  await solo.setViewport({ width: 1280, height: 720 });
+  await go(solo, BASE);
+  await painted(solo, sel("menu-account"), "bouton compte de l'accueil");
+  const corner = await solo.evaluate(() => {
+    const account = document.querySelector('[data-testid="menu-account"]').getBoundingClientRect();
+    const music = document.querySelector('[data-testid="music-toggle"]').getBoundingClientRect();
+    return { right: window.innerWidth - account.right, left: account.left, top: account.top, afterMusic: account.left >= music.right, sameHeight: Math.abs(account.height - music.height) <= 1 };
+  });
+  if (corner.right > 30 || corner.top > 40 || corner.left < 640 || !corner.afterMusic || !corner.sameHeight) throw new Error("le bouton compte devrait être tout à droite, après la musique, à la même hauteur : " + JSON.stringify(corner));
+  await shot(solo, "24-home-account");
+  await solo.click(sel("menu-account"));
+  await painted(solo, sel("account-pseudo-input"), "formulaire de compte");
+  await solo.click(sel("account-tab-register"));
+  const fill = async (id, value) => {
+    await solo.click(sel(id) + " input");
+    await solo.$eval(sel(id) + " input", (e) => e.select());
+    await solo.type(sel(id) + " input", value);
+  };
+  await fill("account-pseudo-input", "Putain");
+  await fill("account-password-input", "motdepasse1");
+  await solo.click(sel("account-submit"));
+  await painted(solo, sel("account-error"), "pseudo refusé");
+  if (!(await text(solo, sel("account-error"))).includes("pasaccepté")) throw new Error("message de refus inattendu : " + (await text(solo, sel("account-error"))));
+  await shot(solo, "25-account-refused");
+  ok("compte : un pseudo choquant est refusé avec un message");
+  await fill("account-pseudo-input", "Testeur");
+  await solo.click(sel("account-submit"));
+  await painted(solo, sel("account-profile"), "profil après création");
+  if ((await text(solo, sel("account-pseudo"))) !== "Testeur") throw new Error("pseudo affiché inattendu");
+  await painted(solo, sel("account-notice"), "reprise de la progression");
+  await shot(solo, "26-account-profile");
+  // La progression du navigateur (étoiles du niveau 1, record de partie libre) est dans le compte.
+  const mine = await solo.evaluate(async () => {
+    const { token } = JSON.parse(localStorage.getItem("flashback.account"));
+    return (await fetch("/api/me", { headers: { Authorization: "Bearer " + token } })).json();
+  });
+  if (!(mine.progress.stars["premiers-pas"] >= 2) || !(Math.max(0, ...Object.values(mine.progress.records)) >= 2)) throw new Error("progression non reprise : " + JSON.stringify(mine));
+  ok("compte : création depuis l'accueil, la campagne et le record du navigateur sont repris dans le compte");
+
+  await solo.click(sel("account-leaderboard"));
+  await painted(solo, sel("board-rows"), "classement");
+  // Sans score pour tout le catalogue, le classement s'ouvre sur la sélection la plus jouée (ici celle de la partie libre).
+  if (!(await text(solo, sel("board-rows"))).includes("Testeur")) throw new Error("le joueur devrait être au classement");
+  await shot(solo, "27-leaderboard");
+  ok("compte : le record apparaît au classement");
+
+  // Une partie libre connectée : le serveur inscrit le résultat au compte, sous son pseudo.
+  await go(solo, BASE + "/solo");
+  await painted(solo, sel("solo-free"), "menu solo connecté");
+  await solo.click(sel("solo-free"));
+  await painted(solo, sel("solo-start"), "salon de la partie libre");
+  await solo.click(sel("solo-start"));
+  await painted(solo, sel("play-extract"), "partie libre connectée");
+  ok("compte : une partie libre démarre avec le compte connecté");
+
+  // Déconnexion : l'accueil propose de nouveau de se connecter. (On oublie d'abord la partie en cours : un rechargement la reprendrait.)
+  await solo.evaluate(() => localStorage.removeItem("flashback.session"));
+  await go(solo, BASE + "/compte");
+  await painted(solo, sel("account-logout"), "bouton de déconnexion");
+  await solo.click(sel("account-logout"));
+  await painted(solo, sel("account-pseudo-input"), "formulaire après déconnexion");
+  ok("compte : la déconnexion ramène au formulaire");
 } catch (e) {
   console.log("✗ ÉCHEC :", e.message);
   for (const [k, p] of Object.entries(pages)) await p.screenshot({ path: OUT + "fail-" + k + ".png" }).catch(() => {});
