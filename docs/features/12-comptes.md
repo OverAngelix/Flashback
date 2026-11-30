@@ -16,6 +16,8 @@ Décisions : SQLite plutôt que PostgreSQL (une seule réplique, usage entre ami
 | `campagne_user` | une ligne par compte, une colonne par niveau (`cmp1` à `cmp12`, dans l'ordre de `CAMPAIGN`) : étoiles de 0 à 3 |
 | `score_solo_users` | meilleure frise d'un compte par sélection de catégories (clé `selectionKey`) : alimente le classement |
 
+**Durée de la session : 90 jours, fixe** (`SESSION_DAYS` dans `accounts/accounts.ts`). L'échéance est posée à la connexion ou à la création du compte et n'est **pas repoussée** quand le jeton sert : il faut se reconnecter 90 jours après chaque connexion, même en jouant tous les jours. Un jeton expiré est supprimé quand il est présenté ; `purgeSessions` supprime les autres. Pour une session glissante, il faudrait prolonger `expires_at` dans `authenticate`. Si le mot de passe change ou le compte est supprimé, les sessions tombent avec lui.
+
 Ajouter un niveau à la campagne : à la fin de `CAMPAIGN` seulement, avec une nouvelle migration `ALTER TABLE campagne_user ADD COLUMN cmp13 …` (`campaign.test.ts` et `stats.test.ts` échouent sinon). Dans `server/` : `npm run db:seed` remplit la base **locale** de comptes de test (mot de passe `motdepasse`), de parties et de scores (`-- --reset` pour repartir de zéro). Consulter les statistiques et réinitialiser un mot de passe sur le VPS se fait par des commandes `kubectl exec` données dans DEPLOY.md (volontairement pas de commande `npm`).
 
 ## Serveur
@@ -32,6 +34,7 @@ Ajouter un niveau à la campagne : à la fin de `CAMPAIGN` seulement, avec une n
 ## Client
 
 - [x] `account.ts` : état du compte (`flashback.account` dans `localStorage`), connexion, création, déconnexion, suppression, reprise de la progression, vérification du jeton au démarrage (une panne réseau ne déconnecte pas)
+- [x] Session expirée : `check()` (au démarrage et avant chaque partie solo) et tout appel avec jeton qui renvoie 401 déconnectent et lèvent `state.expired` ; `SessionExpiredDialog` (monté par `App.vue`) ouvre alors une fenêtre « Session expirée » (« Me reconnecter » mène à `/compte`, « Continuer sans compte » ferme). `useSoloStart` ne lance pas la partie tant que la session est morte, pour ne pas jouer sans que rien ne soit inscrit au compte
 - [x] `AccountView` (`/compte`) : connexion / création (puis retour direct à l'accueil), messages du serveur ; une fois connecté, trois blocs : profil avec déconnexion, « Ma progression » (étoiles, niveaux réussis, meilleure frise), « Zone sensible » (suppression avec mot de passe). Pas de lien vers le classement (il reste sur le menu solo)
 - [x] Menu solo : à gauche la partie libre puis la boîte Campagne (les niveaux ont leur propre page `/solo/campagne`), à droite les scores (`LeaderboardPreview`, cinq meilleures frises sur tout le catalogue, un clic ouvre `/classement`) ; une seule colonne sous 700 px. Les douze niveaux ne sont plus mêlés à la partie libre et au classement, ce qui prêtait à confusion
 - [x] `LeaderboardView` (`/classement`) : une pastille par sélection jouée, s'ouvre sur la plus jouée si « Tout le catalogue » est vide
@@ -40,7 +43,7 @@ Ajouter un niveau à la campagne : à la fin de `CAMPAIGN` seulement, avec une n
 - [x] Réinitialisation d'un mot de passe par l'éditeur (commande dans DEPLOY.md) : sans e-mail, un compte perdu se récupère en le contactant ; l'écran de connexion et les mentions légales le disent
 - [x] Nouveautés 1.5 (`news.ts`, version 1.5.0) : le solo avec classement est la seule nouveauté présentée à un nouveau venu, le reste (salon façon Jackbox, suite automatique, écran gardé allumé) est réservé aux anciens joueurs ; la musique muette sur les téléphones, les années vérifiées et l'icône d'application ne sont volontairement pas annoncés
 - [x] Mentions légales mises à jour (base de données, pseudos, hachage, jeton, suppression)
-- [x] Test de bout en bout : création de compte depuis l'accueil, pseudo refusé, reprise de la campagne et du record, classement
+- [x] Test de bout en bout : création de compte depuis l'accueil, pseudo refusé, reprise de la campagne et du record, classement, session expirée (fenêtre d'avertissement, partie solo non lancée)
 
 ## À faire / idées
 

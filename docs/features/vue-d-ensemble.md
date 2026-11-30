@@ -41,7 +41,7 @@ Depuis la boîte « Solo » (`/solo`), qui sépare la Partie libre, la Campagne 
 
 ## Le compte (facultatif)
 
-Depuis l'accueil (en haut à droite), on peut créer un compte avec un pseudo et un mot de passe, sans e-mail. Il garde la campagne et les meilleures frises de la partie libre, ce qui donne un **classement** (`/classement`) par sélection de catégories, accessible depuis le menu solo. Ce que le navigateur avait déjà est repris dans le compte à la première connexion. Les pseudos choquants sont refusés. Sans e-mail, un mot de passe perdu se récupère en contactant l'éditeur. Sans compte, tout marche comme avant. Le serveur compte aussi chaque partie lancée (solo, campagne, multi) par jour. Détail : [12-comptes.md](12-comptes.md).
+Depuis l'accueil (en haut à droite), on peut créer un compte avec un pseudo et un mot de passe, sans e-mail. Il garde la campagne et les meilleures frises de la partie libre, ce qui donne un **classement** (`/classement`) par sélection de catégories, accessible depuis le menu solo. Ce que le navigateur avait déjà est repris dans le compte à la première connexion. Les pseudos choquants sont refusés. Sans e-mail, un mot de passe perdu se récupère en contactant l'éditeur. La connexion dure 90 jours (fixe, sans renouvellement à l'usage) ; une fois expirée, une fenêtre prévient le joueur et une partie solo ne démarre pas tant qu'il n'a pas choisi de se reconnecter ou de continuer sans compte. Sans compte, tout marche comme avant. Le serveur compte aussi chaque partie lancée (solo, campagne, multi) par jour. Détail : [12-comptes.md](12-comptes.md).
 
 ## Règles de victoire
 
