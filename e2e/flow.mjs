@@ -958,6 +958,27 @@ try {
   await solo.click(sel("account-logout"));
   await painted(solo, sel("account-pseudo-input"), "formulaire après déconnexion");
   ok("compte : la déconnexion ramène au formulaire");
+
+  // Session morte côté serveur : le lancement d'une partie solo est refusé avec un avertissement, pour ne pas jouer sans que rien ne soit inscrit au compte.
+  await fill("account-pseudo-input", "Testeur");
+  await fill("account-password-input", "motdepasse1");
+  await solo.click(sel("account-submit"));
+  await painted(solo, sel("menu-account"), "accueil après reconnexion");
+  await go(solo, BASE + "/solo");
+  await painted(solo, sel("solo-free"), "menu solo avant expiration");
+  await solo.evaluate(async () => {
+    const { token } = JSON.parse(localStorage.getItem("flashback.account"));
+    await fetch("/api/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + token } });
+  });
+  await solo.click(sel("solo-free"));
+  await painted(solo, sel("session-expired"), "avertissement de session expirée");
+  await shot(solo, "28-session-expired");
+  if (await solo.$(sel("solo-start"))) throw new Error("la partie solo ne devrait pas démarrer avec une session morte");
+  if (new URL(solo.url()).pathname !== "/solo") throw new Error("on devrait rester sur le menu solo : " + solo.url());
+  await solo.click(sel("session-expired-close"));
+  await solo.waitForSelector(sel("session-expired"), { hidden: true });
+  if (await solo.evaluate(() => localStorage.getItem("flashback.account"))) throw new Error("le jeton mort devrait être oublié");
+  ok("compte : une session expirée prévient et empêche de jouer en solo pour rien");
 } catch (e) {
   console.log("✗ ÉCHEC :", e.message);
   for (const [k, p] of Object.entries(pages)) await p.screenshot({ path: OUT + "fail-" + k + ".png" }).catch(() => {});
