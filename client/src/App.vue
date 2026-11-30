@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppBackground from "@/components/AppBackground.vue";
 import NewsDialog from "@/components/NewsDialog.vue";
+import SessionExpiredDialog from "@/components/SessionExpiredDialog.vue";
 import SplashScreen from "@/components/SplashScreen.vue";
 import { useAccount } from "@/account";
 import { menuMusic } from "@/menuMusic";
@@ -73,6 +74,7 @@ onUnmounted(() => document.removeEventListener("visibilitychange", onVisible));
     </v-main>
     <!-- Nouveautés : sur le menu, une fois l'écran de démarrage parti. -->
     <NewsDialog v-if="!booting && route.path === '/'" />
+    <SessionExpiredDialog v-if="!booting" />
     <Transition name="splash">
       <SplashScreen v-if="booting" data-testid="splash" />
     </Transition>

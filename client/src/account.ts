@@ -63,7 +63,7 @@ const readStored = (storage: Store | null): Stored | null => {
  */
 export function createAccount(deps: AccountDeps) {
   const initial = readStored(deps.storage);
-  const state = reactive({ token: initial?.token ?? null as string | null, pseudo: initial?.pseudo ?? null as string | null, busy: false });
+  const state = reactive({ token: initial?.token ?? null as string | null, pseudo: initial?.pseudo ?? null as string | null, busy: false, expired: false });
 
   const remember = () => {
     try {
@@ -89,6 +89,8 @@ export function createAccount(deps: AccountDeps) {
       throw new AccountFailure("Serveur injoignable, réessaie dans un instant.");
     }
     const data = (await response.json().catch(() => ({}))) as T & { error?: string };
+    // Un refus avec jeton : la session est morte, on prévient au lieu de laisser croire que le compte suit.
+    if (response.status === 401 && init.auth && state.token) expire();
     if (!response.ok) throw new AccountFailure(data.error ?? "Une erreur est survenue.");
     return { status: response.status, data };
   }
@@ -106,6 +108,7 @@ export function createAccount(deps: AccountDeps) {
       const { data } = await call<{ token: string; pseudo: string }>(path, { body: { pseudo, password } });
       state.token = data.token;
       state.pseudo = data.pseudo;
+      state.expired = false;
       remember();
       // Le compte est ouvert même si la reprise de la progression échoue : elle se refera à la prochaine connexion.
       return await sync(local).catch(() => ({ levels: 0, records: 0, sent: 0 }));
@@ -118,6 +121,12 @@ export function createAccount(deps: AccountDeps) {
     state.token = null;
     state.pseudo = null;
     remember();
+  }
+
+  /** Session refusée par le serveur : déconnecte et lève `expired`, que la fenêtre d'avertissement lit. */
+  function expire() {
+    forget();
+    state.expired = true;
   }
 
   return {
@@ -137,16 +146,25 @@ export function createAccount(deps: AccountDeps) {
       await call("/api/me", { method: "DELETE", auth: true, body: { password } });
       forget();
     },
-    /** Au démarrage : le jeton est-il encore bon ? Un refus du serveur (401) déconnecte, une panne réseau non. */
-    async check() {
-      if (!state.token) return;
+    /**
+     * Le jeton est-il encore bon ? Un refus du serveur (401) déconnecte et lève `expired`, une panne
+     * réseau non (on suppose le jeton bon). Faux seulement si la session vient de mourir.
+     */
+    async check(): Promise<boolean> {
+      if (!state.token) return true;
       let response;
       try {
         response = await deps.fetch("/api/me", { headers: { Authorization: `Bearer ${state.token}` } });
       } catch {
-        return;
+        return true;
       }
-      if (response.status === 401) forget();
+      if (response.status !== 401) return true;
+      expire();
+      return false;
+    },
+    /** Ferme l'avertissement de session expirée. */
+    dismissExpired() {
+      state.expired = false;
     },
     sync,
   };

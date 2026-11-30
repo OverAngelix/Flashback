@@ -89,9 +89,34 @@ describe("compte", () => {
     const expired = memory();
     expired.setItem("flashback.account", stored);
     const b = createAccount({ storage: expired, fetch: vi.fn().mockResolvedValue(reply(401)) });
-    await b.check();
+    expect(await b.check()).toBe(false);
     expect(b.loggedIn).toBe(false);
+    expect(b.state.expired).toBe(true);
     expect(expired.data.size).toBe(0);
+    b.dismissExpired();
+    expect(b.state.expired).toBe(false);
+  });
+
+  it("une panne réseau ou un jeton bon ne lève pas l'avertissement", async () => {
+    const storage = memory();
+    storage.setItem("flashback.account", JSON.stringify({ token: "t", pseudo: "Ana" }));
+    const account = createAccount({ storage, fetch: vi.fn().mockRejectedValue(new Error("réseau")) });
+    expect(await account.check()).toBe(true);
+    expect(account.state.expired).toBe(false);
+    expect(await createAccount({ storage: memory(), fetch: vi.fn() }).check()).toBe(true);
+  });
+
+  it("un 401 en envoyant la progression déconnecte et prévient ; un mauvais mot de passe non", async () => {
+    const storage = memory();
+    storage.setItem("flashback.account", JSON.stringify({ token: "t", pseudo: "Ana" }));
+    const account = createAccount({ storage, fetch: vi.fn().mockResolvedValue(reply(401, { error: "Non connecté." })) });
+    await expect(account.sync(local())).rejects.toThrow("Non connecté.");
+    expect(account.loggedIn).toBe(false);
+    expect(account.state.expired).toBe(true);
+
+    const wrong = createAccount({ storage: memory(), fetch: vi.fn().mockResolvedValue(reply(401, { error: "Pseudo ou mot de passe incorrect." })) });
+    await expect(wrong.login("a", "b", local())).rejects.toThrow();
+    expect(wrong.state.expired).toBe(false);
   });
 
   it("ignore un contenu mémorisé illisible", () => {

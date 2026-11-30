@@ -10,15 +10,18 @@ const SOLO_NAME = "Toi";
 /**
  * Lance une partie solo et ouvre son écran. `then` : messages à envoyer juste après la création (par
  * exemple les catégories et le lancement, pour rejouer une partie libre) ; ils partent dans l'ordre.
+ * Connecté, le jeton est vérifié d'abord : s'il est mort, la partie ne démarre pas (rien ne serait
+ * inscrit au compte) et la fenêtre « session expirée » s'ouvre.
  */
 export function useSoloStart() {
   const connection = useConnection();
   const settings = useSettings();
   const account = useAccount();
   const router = useRouter();
-  return (level: string | null, then: ClientMessage[] = []) => {
+  return async (level: string | null, then: ClientMessage[] = []) => {
+    if (!(await account.check())) return;
     connection.createSolo(level, account.state.pseudo || settings.playerName || SOLO_NAME, 0, account.state.token ?? undefined);
     for (const message of then) connection.send(message);
-    void router.push("/solo/play");
+    await router.push("/solo/play");
   };
 }
