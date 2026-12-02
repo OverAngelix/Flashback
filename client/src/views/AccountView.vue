@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { AccountFailure, useAccount } from "@/account";
+import { AccountFailure, expiryDate, useAccount } from "@/account";
 import BrandMark from "@/components/BrandMark.vue";
 import { useSoloProgress } from "@/soloProgress";
 import { CAMPAIGN } from "@server/game/campaign";
@@ -14,6 +14,8 @@ const progress = useSoloProgress();
 const totalStars = computed(() => CAMPAIGN.reduce((sum, level) => sum + (progress.stars[level.id] ?? 0), 0));
 const levelsDone = computed(() => CAMPAIGN.filter((level) => (progress.stars[level.id] ?? 0) > 0).length);
 const bestFrieze = computed(() => Math.max(0, ...Object.values(progress.records)));
+
+const expiry = computed(() => expiryDate(account.state.expiresAt));
 
 const mode = ref<"login" | "register">("login");
 const pseudo = ref("");
@@ -78,6 +80,7 @@ async function remove() {
           <div class="id">
             <div class="display t-md" data-testid="account-pseudo">{{ account.state.pseudo }}</div>
             <div class="muted">Connecté : tes parties solo comptent pour ton compte.</div>
+            <div v-if="expiry" class="muted" data-testid="account-expiry">Connexion valide jusqu'au {{ expiry }}.</div>
           </div>
           <v-btn class="btn-ghost logout" size="default" prepend-icon="mdi-logout" data-testid="account-logout" @click="logout">Se déconnecter</v-btn>
         </div>

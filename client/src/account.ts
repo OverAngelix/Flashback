@@ -11,6 +11,8 @@ export interface AccountProgress {
 interface Stored {
   token: string;
   pseudo: string;
+  /** Échéance de la session (date ISO), connue depuis la connexion ou la dernière vérification. */
+  expiresAt?: string;
 }
 
 const KEY = "flashback.account";
@@ -21,6 +23,12 @@ type Fetch = (input: string, init?: RequestInit) => Promise<Pick<Response, "ok" 
 export interface AccountDeps {
   storage: Store | null;
   fetch: Fetch;
+}
+
+/** « 28 février 2027 » : la date d'échéance d'une session, null si elle est absente ou illisible. */
+export function expiryDate(iso: string | null | undefined): string | null {
+  const t = Date.parse(iso ?? "");
+  return Number.isNaN(t) ? null : new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
 
 /** Erreur lisible, déjà prête à afficher. */
@@ -50,7 +58,9 @@ const readStored = (storage: Store | null): Stored | null => {
   try {
     const parsed: unknown = JSON.parse(storage?.getItem(KEY) ?? "null");
     const s = parsed as Partial<Stored> | null;
-    return s && typeof s.token === "string" && typeof s.pseudo === "string" ? { token: s.token, pseudo: s.pseudo } : null;
+    return s && typeof s.token === "string" && typeof s.pseudo === "string"
+      ? { token: s.token, pseudo: s.pseudo, ...(typeof s.expiresAt === "string" ? { expiresAt: s.expiresAt } : {}) }
+      : null;
   } catch {
     return null;
   }
@@ -63,11 +73,11 @@ const readStored = (storage: Store | null): Stored | null => {
  */
 export function createAccount(deps: AccountDeps) {
   const initial = readStored(deps.storage);
-  const state = reactive({ token: initial?.token ?? null as string | null, pseudo: initial?.pseudo ?? null as string | null, busy: false, expired: false });
+  const state = reactive({ token: initial?.token ?? null as string | null, pseudo: initial?.pseudo ?? null as string | null, expiresAt: initial?.expiresAt ?? null as string | null, busy: false, expired: false });
 
   const remember = () => {
     try {
-      if (state.token && state.pseudo) deps.storage?.setItem(KEY, JSON.stringify({ token: state.token, pseudo: state.pseudo }));
+      if (state.token && state.pseudo) deps.storage?.setItem(KEY, JSON.stringify({ token: state.token, pseudo: state.pseudo, expiresAt: state.expiresAt ?? undefined }));
       else deps.storage?.removeItem(KEY);
     } catch {
       // Stockage refusé : on reste connecté jusqu'au rechargement seulement.
@@ -105,9 +115,10 @@ export function createAccount(deps: AccountDeps) {
   async function enter(path: string, pseudo: string, password: string, local: SoloProgress) {
     state.busy = true;
     try {
-      const { data } = await call<{ token: string; pseudo: string }>(path, { body: { pseudo, password } });
+      const { data } = await call<{ token: string; pseudo: string; expiresAt?: string }>(path, { body: { pseudo, password } });
       state.token = data.token;
       state.pseudo = data.pseudo;
+      state.expiresAt = data.expiresAt ?? null;
       state.expired = false;
       remember();
       // Le compte est ouvert même si la reprise de la progression échoue : elle se refera à la prochaine connexion.
@@ -120,6 +131,7 @@ export function createAccount(deps: AccountDeps) {
   function forget() {
     state.token = null;
     state.pseudo = null;
+    state.expiresAt = null;
     remember();
   }
 
@@ -158,9 +170,17 @@ export function createAccount(deps: AccountDeps) {
       } catch {
         return true;
       }
-      if (response.status !== 401) return true;
-      expire();
-      return false;
+      if (response.status === 401) {
+        expire();
+        return false;
+      }
+      // Un jeton connu avant l'ajout de l'échéance la découvre ici ; elle ne bouge plus ensuite (session fixe).
+      const data = (await response.json().catch(() => ({}))) as { expiresAt?: unknown };
+      if (response.ok && typeof data.expiresAt === "string" && data.expiresAt !== state.expiresAt && state.token) {
+        state.expiresAt = data.expiresAt;
+        remember();
+      }
+      return true;
     },
     /** Ferme l'avertissement de session expirée. */
     dismissExpired() {

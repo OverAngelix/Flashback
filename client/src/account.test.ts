@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SoloProgress } from "@/soloProgress";
-import { AccountFailure, createAccount, mergeProgress } from "./account";
+import { AccountFailure, createAccount, expiryDate, mergeProgress } from "./account";
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -24,7 +24,40 @@ describe("mergeProgress", () => {
   });
 });
 
+describe("expiryDate", () => {
+  it("écrit la date en français, null si elle manque ou est illisible", () => {
+    expect(expiryDate("2027-02-28T12:00:00.000Z")).toBe("28 février 2027");
+    expect(expiryDate(null)).toBeNull();
+    expect(expiryDate("pas une date")).toBeNull();
+  });
+});
+
 describe("compte", () => {
+  it("retient l'échéance de la session à la connexion et la découvre à la vérification pour un ancien jeton", async () => {
+    const storage = memory();
+    const login = createAccount({
+      storage,
+      fetch: vi.fn().mockResolvedValueOnce(reply(200, { token: "t", pseudo: "Ana", expiresAt: "2027-02-28T12:00:00.000Z" })).mockResolvedValueOnce(reply(200, { stars: {}, records: {} })),
+    });
+    await login.login("ana", "motdepasse", local());
+    expect(login.state.expiresAt).toBe("2027-02-28T12:00:00.000Z");
+    expect(JSON.parse(storage.data.get("flashback.account")!).expiresAt).toBe("2027-02-28T12:00:00.000Z");
+
+    // Jeton mémorisé avant l'ajout de l'échéance : la vérification au démarrage l'apprend.
+    const old = memory();
+    old.setItem("flashback.account", JSON.stringify({ token: "t", pseudo: "Ana" }));
+    const account = createAccount({ storage: old, fetch: vi.fn().mockResolvedValue(reply(200, { pseudo: "Ana", expiresAt: "2027-01-01T00:00:00.000Z" })) });
+    expect(account.state.expiresAt).toBeNull();
+    expect(await account.check()).toBe(true);
+    expect(account.state.expiresAt).toBe("2027-01-01T00:00:00.000Z");
+    expect(JSON.parse(old.data.get("flashback.account")!).expiresAt).toBe("2027-01-01T00:00:00.000Z");
+
+    // Déconnecté (session expirée) : l'échéance est oubliée avec le jeton.
+    const dead = createAccount({ storage: old, fetch: vi.fn().mockResolvedValue(reply(401)) });
+    await dead.check();
+    expect(dead.state.expiresAt).toBeNull();
+  });
+
   it("se connecte, retient le jeton, reprend la progression du navigateur et la fusionne", async () => {
     const storage = memory();
     const fetch = vi
