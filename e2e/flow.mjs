@@ -924,6 +924,8 @@ try {
   await solo.click(sel("menu-account"));
   await painted(solo, sel("account-profile"), "profil du compte");
   if ((await text(solo, sel("account-pseudo"))) !== "Testeur") throw new Error("pseudo affiché inattendu");
+  await painted(solo, sel("account-expiry"), "échéance de la connexion");
+  if (!/^Connexionvalidejusqu'au\d{1,2}(er)?\D+\d{4}\.$/.test(await text(solo, sel("account-expiry")))) throw new Error("échéance inattendue : " + (await text(solo, sel("account-expiry"))));
   await painted(solo, sel("account-progress"), "progression du compte");
   if (await solo.$(sel("account-leaderboard"))) throw new Error("le classement ne devrait plus être dans le compte");
   await shot(solo, "26-account-profile");
