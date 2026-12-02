@@ -16,6 +16,9 @@ const ICONS = {
   check: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>`,
   arrow: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.4 1.4L19.8 12l-7.9-7.9-1.4 1.4L16 11z"/></svg>`,
   play: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.5v17l14-8.5z"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4z"/></svg>`,
+  mic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V5a3 3 0 0 1 3-3m7 9c0 3.53-2.61 6.44-6 6.93V21h-2v-3.07c-3.39-.49-6-3.4-6-6.93h2a5 5 0 0 0 5 5 5 5 0 0 0 5-5h2z"/></svg>`,
+  music: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`,
 };
 
 for (const el of document.querySelectorAll("[data-brand]")) el.insertAdjacentHTML("afterbegin", NOTE);
@@ -32,4 +35,15 @@ for (const el of document.querySelectorAll("[data-mystery]")) {
   el.classList.add("card", "mystery");
   el.innerHTML = `<div class="cover"><div class="play">${ICONS.play}</div><span class="year">?</span></div>
     <div class="meta"><div class="t">${title}</div><div class="a">${artist}</div></div>`;
+}
+
+// Tableau de classement : data-board="pseudo|score;pseudo|score;…", data-you = libellé de la place libre (facultatif).
+const MEDALS = ["gold", "silver", "bronze"];
+for (const el of document.querySelectorAll("[data-board]")) {
+  const rows = el.dataset.board.split(";").map((r) => r.split("|"));
+  el.classList.add("lb");
+  el.innerHTML = `<div class="lb-head">${ICONS.trophy}<span>Classement</span><small>Meilleures frises · solo</small></div><ol>
+    ${rows.map(([pseudo, score], i) => `<li class="lb-row"><span class="lb-rank ${MEDALS[i] ?? ""}">${i + 1}</span><span class="lb-pseudo">${pseudo}</span><span class="lb-score">${score}<small> cartes</small></span></li>`).join("")}
+    ${el.dataset.you ? `<li class="lb-row lb-you"><span class="lb-rank">?</span><span class="lb-pseudo grad-text">${el.dataset.you}</span><span class="lb-score">?<small> cartes</small></span></li>` : ""}
+  </ol>`;
 }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Flashback 1.5 · Twitter</title>
+<link rel="stylesheet" href="pub.css" />
+<style>
+  :root { --W: 1600px; --H: 900px; }
+  .page { position: relative; height: 100%; display: grid; grid-template-columns: 880px 1fr; padding: 70px 90px 70px 90px; gap: 40px; }
+  .left { display: flex; flex-direction: column; align-items: flex-start; }
+  .top { display: flex; align-items: center; gap: 22px; }
+  .brand { font-size: 42px; }
+  .badge { font-size: 24px; }
+  h1 { margin-top: 56px; font-size: 80px; white-space: nowrap; }
+  .sub { margin-top: 26px; font-size: 30px; line-height: 1.4; }
+  .chips { margin-top: auto; display: flex; flex-wrap: wrap; gap: 14px; font-size: 23px; max-width: 820px; }
+  .chips .chip svg { color: var(--cyan); }
+  .cta { margin-top: 34px; font-size: 36px; }
+  .right { display: flex; align-items: center; justify-content: center; }
+  .lb { font-size: 27px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="left">
+      <div class="top">
+        <div class="brand" data-brand>Flashback</div>
+        <span class="badge" data-icon="star">Nouveau · 1.5</span>
+      </div>
+      <h1 class="display">Ton nom en haut<br /><span class="grad-text">du classement ?</span></h1>
+      <p class="sub muted">Crée ton compte (sans e-mail), joue en solo<br />et grimpe dans les meilleures frises.</p>
+      <div class="chips">
+        <span class="chip" data-icon="user">Comptes</span>
+        <span class="chip" data-icon="music">+ de 2 000 musiques</span>
+        <span class="chip" data-icon="mic">Commentateur (bêta)</span>
+      </div>
+      <div class="cta" data-icon="arrow">flashback.moonfeather.fr</div>
+    </div>
+    <div class="right">
+      <div class="lb" data-board="NovaDisco|47;VinylMax|42;LaFrise|38;Mélodie_80|35" data-you="Ton pseudo ici"></div>
+    </div>
+  </div>
+  <script src="pub.js"></script>
+</body>
+</html>

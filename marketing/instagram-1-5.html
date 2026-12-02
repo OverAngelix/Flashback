@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Flashback 1.5 · Instagram</title>
+<link rel="stylesheet" href="pub.css" />
+<style>
+  :root { --W: 1080px; --H: 1350px; }
+  .page { position: relative; height: 100%; padding: 56px 80px 64px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .top { display: flex; align-items: center; gap: 26px; }
+  .brand { font-size: 44px; }
+  .badge { font-size: 27px; }
+  h1 { margin-top: 28px; font-size: 80px; }
+  .lb { margin-top: 30px; font-size: 28px; }
+  .tiles { margin: 30px 0 34px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 20px 14px 18px; border-radius: 28px;
+    border: 1px solid var(--border);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  }
+  .tile .big { font-family: "Fredoka"; font-weight: 700; font-size: 58px; line-height: 1; }
+  .tile .ico { height: 58px; display: grid; place-items: center; color: var(--cyan); }
+  .tile .ico svg { width: 52px; height: 52px; }
+  .tile .lab { font-family: "Fredoka"; font-weight: 600; font-size: 28px; line-height: 1.15; }
+  .tile .txt { font-size: 21px; line-height: 1.28; color: rgba(255, 255, 255, 0.66); }
+  .cta { margin-top: auto; font-size: 40px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="top">
+      <div class="brand" data-brand>Flashback</div>
+      <span class="badge" data-icon="star">Nouveau · 1.5</span>
+    </div>
+
+    <h1 class="display">Ton nom sera-t-il<br /><span class="grad-text">en haut du classement ?</span></h1>
+
+    <div class="lb" data-board="NovaDisco|47;VinylMax|42;LaFrise|38;Mélodie_80|35" data-you="Ton pseudo ici"></div>
+
+    <div class="tiles">
+      <div class="tile">
+        <div class="ico" data-icon="user"></div>
+        <div class="lab">Un compte</div>
+        <div class="txt">Pseudo + mot de passe, sans e-mail. Ta campagne te suit.</div>
+      </div>
+      <div class="tile">
+        <div class="big grad-text">2 000+</div>
+        <div class="lab">musiques</div>
+        <div class="txt">Du rap français aux années 80, jusqu'aux tubes TikTok.</div>
+      </div>
+      <div class="tile">
+        <div class="ico" data-icon="mic"></div>
+        <div class="lab">Commentateur</div>
+        <div class="txt">Une voix qui commente la partie (bêta).</div>
+      </div>
+    </div>
+
+    <div class="cta" data-icon="arrow">flashback.moonfeather.fr</div>
+  </div>
+  <script src="pub.js"></script>
+</body>
+</html>

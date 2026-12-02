@@ -173,3 +173,77 @@ body::before {
   white-space: nowrap;
 }
 .cta svg { width: 1em; height: 1em; }
+
+/* --- Version 1.5 : badge, tableau de classement, tuiles ---------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.28em 0.85em;
+  border-radius: 999px;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  background: rgba(255, 201, 77, 0.12);
+  font-family: "Fredoka";
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.badge svg { width: 1em; height: 1em; }
+
+/* Le tableau se dimensionne tout seul : la page fixe font-size, tout le reste est en em. */
+.lb {
+  width: 100%;
+  padding: 0.55em 1em 0.65em;
+  border-radius: 1.1em;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04)), #150e38;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  text-align: left;
+}
+.lb-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.2em 0.6em;
+  border-bottom: 1px solid var(--border);
+  font-family: "Fredoka";
+  font-weight: 700;
+  font-size: 1.15em;
+}
+.lb-head svg { width: 1.25em; height: 1.25em; color: var(--gold); }
+.lb-head small { margin-left: auto; font-family: "Outfit"; font-weight: 500; font-size: 0.62em; color: rgba(255, 255, 255, 0.6); }
+.lb ol { list-style: none; }
+.lb-row { display: flex; align-items: center; gap: 0.8em; padding: 0.5em 0.2em; }
+.lb-row + .lb-row { border-top: 1px solid var(--border); }
+.lb-rank {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  font-family: "Fredoka";
+  font-weight: 700;
+  line-height: 1;
+}
+.lb-rank.gold { border-color: transparent; background: linear-gradient(135deg, #ffe08a, #f5a524); color: #3b2600; box-shadow: 0 2px 12px rgba(245, 165, 36, 0.5); }
+.lb-rank.silver { border-color: transparent; background: linear-gradient(135deg, #f1f4f9, #a9b3c4); color: #232a36; }
+.lb-rank.bronze { border-color: transparent; background: linear-gradient(135deg, #f3b98a, #b86a34); color: #2e1606; }
+.lb-pseudo { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-row:nth-child(-n + 3) .lb-pseudo { font-family: "Fredoka"; font-weight: 600; font-size: 1.08em; }
+.lb-score { font-family: "Fredoka"; font-weight: 700; font-size: 1.1em; white-space: nowrap; }
+.lb-score small { font-family: "Outfit"; font-weight: 400; font-size: 0.7em; color: rgba(255, 255, 255, 0.6); }
+/* La ligne « toi » : place libre, comme la carte mystère de la frise. */
+.lb-row.lb-you {
+  margin-top: 0.45em;
+  padding: 0.5em 0.6em;
+  border: 2px dashed var(--pink);
+  border-radius: 0.8em;
+  background: rgba(255, 61, 154, 0.12);
+}
+.lb-you .lb-rank { border: 0; background: #fff; color: #2a1660; }
+.lb-you .lb-pseudo { font-family: "Fredoka"; }

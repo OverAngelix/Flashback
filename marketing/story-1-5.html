@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Flashback 1.5 · Story Instagram</title>
+<link rel="stylesheet" href="pub.css" />
+<style>
+  /* Instagram recouvre environ 250 px en haut et en bas : tout le contenu reste dans la zone centrale. */
+  :root { --W: 1080px; --H: 1920px; }
+  .page { position: relative; height: 100%; padding: 250px 70px 260px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .top { display: flex; align-items: center; gap: 26px; }
+  .brand { font-size: 50px; }
+  .badge { font-size: 30px; }
+  h1 { margin-top: 44px; font-size: 90px; }
+  .sub { margin-top: 24px; font-size: 34px; line-height: 1.38; }
+  .lb { margin: auto 0; font-size: 34px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font-size: 28px; max-width: 920px; }
+  .chips .chip svg { color: var(--cyan); }
+  .cta { margin-top: 44px; font-size: 42px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="top">
+      <div class="brand" data-brand>Flashback</div>
+      <span class="badge" data-icon="star">Nouveau · 1.5</span>
+    </div>
+
+    <h1 class="display">Ton nom en haut<br /><span class="grad-text">du classement ?</span></h1>
+    <p class="sub muted">Crée ton compte, joue en solo<br />et bats les meilleures frises.</p>
+
+    <div class="lb" data-board="NovaDisco|47;VinylMax|42;LaFrise|38;Mélodie_80|35" data-you="Ton pseudo ici"></div>
+
+    <div class="chips">
+      <span class="chip" data-icon="user">Compte sans e-mail</span>
+      <span class="chip" data-icon="music">+ de 2 000 musiques</span>
+      <span class="chip" data-icon="mic">Commentateur (bêta)</span>
+    </div>
+    <div class="cta" data-icon="arrow">flashback.moonfeather.fr</div>
+  </div>
+  <script src="pub.js"></script>
+</body>
+</html>
