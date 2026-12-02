@@ -61,7 +61,7 @@ Depuis l'accueil (en haut à droite), on peut créer un compte avec un pseudo et
 - **Hôte qui quitte** : la salle est supprimée et les téléphones reviennent à l'accueil.
 - **Double clic** sur « Continuer » : ignoré par le serveur.
 - **Mise en veille** : l'écran hôte, les manettes en partie et le solo restent allumés (Wake Lock, en HTTPS seulement : pas sur une manette en http sur le réseau local).
-- **Salles abandonnées** : supprimées après 30 min sans connexion (100 salles au plus).
+- **Salles abandonnées** : supprimées dès que le dernier joueur la quitte sans écran hôte, sinon après 30 min sans connexion (100 salles au plus).
 
 ## Le catalogue
 

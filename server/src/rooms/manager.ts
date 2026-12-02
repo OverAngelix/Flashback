@@ -212,9 +212,16 @@ export class Session {
       case "player:leave": {
         // En solo, le joueur qui s'en va emporte la salle avec lui.
         const b = this.binding;
-        if (!b?.playerId || !b.room.solo) return this.forward(message);
+        if (!b?.playerId) return this.forward(message);
+        if (b.room.solo) {
+          this.binding = undefined;
+          this.manager.close(b.room);
+          return;
+        }
+        // Sans écran hôte, le dernier joueur qui s'en va emporte la salle avec lui.
+        this.forward(message);
         this.binding = undefined;
-        this.manager.close(b.room);
+        if (b.room.isEmpty()) this.manager.close(b.room);
         return;
       }
       case "host:close": {

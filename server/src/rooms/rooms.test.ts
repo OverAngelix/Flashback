@@ -694,6 +694,24 @@ describe("rejouer avec les mêmes joueurs", () => {
 });
 
 describe("nettoyage des salles", () => {
+  it("supprime tout de suite la salle quand le dernier joueur la quitte sans écran hôte", () => {
+    const { host, ana, ben, code } = lobby();
+    ben.send({ type: "player:leave" });
+    assert.ok(manager.get(code), "l'écran hôte et Ana sont encore là");
+    host.session.disconnect();
+    ana.send({ type: "player:leave" });
+    assert.equal(manager.get(code), undefined);
+    assert.equal(manager.size, 0);
+  });
+
+  it("garde la salle quand le dernier joueur part alors que l'écran hôte est connecté", () => {
+    const { host, ana, ben, code } = lobby();
+    ben.send({ type: "player:leave" });
+    ana.send({ type: "player:leave" });
+    assert.ok(manager.get(code));
+    assert.equal(host.conn.view().players.length, 0);
+  });
+
   it("supprime les salles sans connexion après le délai, jamais celles qui sont occupées", () => {
     const { host, ana, ben, code } = lobby();
     clock = 5000;

@@ -112,6 +112,11 @@ export class Room {
     return !this.hostConn && this.playerConns.size === 0 && this.clock() - this.lastActivity > ttlMs;
   }
 
+  /** Plus d'écran hôte connecté ni aucun joueur : personne ne peut plus reprendre la salle. */
+  isEmpty(): boolean {
+    return !this.hostConn && this.game.players.length === 0;
+  }
+
   // --- Chef de partie -------------------------------------------------------------------------
 
   isLeader(playerId: string): boolean {

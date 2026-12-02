@@ -19,7 +19,7 @@ WebSocket sur le même port que le HTTP, chemin `/ws` (bibliothèque `ws`). Code
 - [x] Déconnexion : le joueur reste dans la partie, marqué absent ; il revient avec son jeton (`player:rejoin`) ; l'hôte aussi (`host:rejoin`)
 - [x] Battement de cœur (ping toutes les 20 s) pour détecter un téléphone en veille
 - [x] L'hôte peut passer le tour d'un joueur absent (`host:skipTurn`) et exclure un joueur dans le salon (`host:kick`)
-- [x] Nettoyage des salles sans connexion depuis 30 min, plafond de 100 salles
+- [x] Nettoyage des salles sans connexion depuis 30 min, suppression immédiate quand le dernier joueur la quitte sans écran hôte, plafond de 100 salles
 - [ ] Limite de débit par connexion (non fait : usage entre amis)
 - [x] Protocole partagé avec le client (alias `@server`)
 - [x] Reprise automatique de l'hôte et des joueurs après rechargement ou coupure (code et jeton mémorisés dans le navigateur)
