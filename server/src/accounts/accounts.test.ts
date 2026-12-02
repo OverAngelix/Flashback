@@ -72,6 +72,19 @@ describe("comptes", () => {
     assert.equal(accounts.authenticate("n'importe quoi"), null);
   });
 
+  it("donne l'échéance fixe de la session : 90 jours après la connexion, sans être repoussée par l'usage", async () => {
+    const { token, expiresAt } = await accounts.register("Ana", "motdepasse");
+    assert.equal(expiresAt, new Date(Date.UTC(2026, 10, 29) + 90 * 86_400_000).toISOString());
+    assert.equal(accounts.sessionExpiry(token), expiresAt);
+    clock += 60 * 86_400_000;
+    assert.ok(accounts.authenticate(token));
+    assert.equal(accounts.sessionExpiry(token), expiresAt);
+    clock += 31 * 86_400_000;
+    assert.equal(accounts.sessionExpiry(token), null);
+    assert.equal(accounts.sessionExpiry(undefined), null);
+    assert.equal(accounts.sessionExpiry("n'importe quoi"), null);
+  });
+
   it("supprime le compte avec ses sessions, sa campagne et ses scores", async () => {
     const { user, token } = await accounts.register("Ana", "motdepasse");
     db.prepare("INSERT INTO score_solo_users (user_id, selection, score, updated_at) VALUES (?, 'all', 5, 'x')").run(user.id);

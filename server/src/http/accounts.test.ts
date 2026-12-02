@@ -53,6 +53,9 @@ describe("comptes (HTTP)", () => {
     assert.equal(login.statusCode, 200);
     const me = await app.inject({ url: "/api/me", headers: { authorization: `Bearer ${login.json().token}` } });
     assert.equal(me.json().pseudo, "Ana");
+    // L'échéance de la session est donnée à la connexion et au profil (la même, la session est fixe).
+    assert.match(login.json().expiresAt, /^\d{4}-\d{2}-\d{2}T/);
+    assert.equal(me.json().expiresAt, login.json().expiresAt);
     assert.equal((await app.inject({ url: "/api/me" })).statusCode, 401);
     assert.equal((await post("/api/auth/login", { pseudo: "Ana", password: "faux-faux-faux" })).statusCode, 401);
   });

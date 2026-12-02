@@ -44,8 +44,8 @@ export function registerAccountRoutes(app: FastifyInstance, { accounts, stats, c
     const ip = `ip:${request.ip}`;
     if (signups.blocked(ip)) tooMany();
     signups.fail(ip);
-    const { user, token } = await accounts.register(str(body(request).pseudo, 64), str(body(request).password, 200));
-    return reply.code(201).send({ token, pseudo: user.pseudo, progress: progressOf(stats, user) });
+    const { user, token, expiresAt } = await accounts.register(str(body(request).pseudo, 64), str(body(request).password, 200));
+    return reply.code(201).send({ token, pseudo: user.pseudo, expiresAt, progress: progressOf(stats, user) });
   });
 
   app.post("/api/auth/login", async (request) => {
@@ -53,9 +53,9 @@ export function registerAccountRoutes(app: FastifyInstance, { accounts, stats, c
     const keys = [`ip:${request.ip}`, `pseudo:${pseudoKey(pseudo)}`];
     if (keys.some((k) => failures.blocked(k))) tooMany();
     try {
-      const { user, token } = await accounts.login(pseudo, password);
+      const { user, token, expiresAt } = await accounts.login(pseudo, password);
       for (const k of keys) failures.reset(k);
-      return { token, pseudo: user.pseudo, progress: progressOf(stats, user) };
+      return { token, pseudo: user.pseudo, expiresAt, progress: progressOf(stats, user) };
     } catch (error) {
       if (error instanceof AccountError) for (const k of keys) failures.fail(k);
       throw error;
@@ -71,7 +71,7 @@ export function registerAccountRoutes(app: FastifyInstance, { accounts, stats, c
   app.get("/api/me", async (request, reply) => {
     const user = currentUser(request);
     if (!user) return reply.code(401).send({ error: "Non connecté." });
-    return { pseudo: user.pseudo, progress: progressOf(stats, user) };
+    return { pseudo: user.pseudo, expiresAt: accounts.sessionExpiry(bearer(request)), progress: progressOf(stats, user) };
   });
 
   /**

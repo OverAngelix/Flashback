@@ -110,7 +110,7 @@ export class AccountStore {
     this.dummyHash = hash("pas-un-vrai-mot-de-passe", this.cost);
   }
 
-  async register(rawPseudo: string, password: string): Promise<{ user: User; token: string }> {
+  async register(rawPseudo: string, password: string): Promise<{ user: User; token: string; expiresAt: string }> {
     const pseudo = validatePseudo(rawPseudo);
     validatePassword(password);
     const key = pseudoKey(pseudo);
@@ -127,16 +127,16 @@ export class AccountStore {
       throw new AccountError("Ce pseudo est déjà pris.", 409);
     }
     this.db.prepare("INSERT INTO campagne_user (user_id) VALUES (?)").run(id);
-    return { user: { id, pseudo }, token: this.openSession(id) };
+    return { user: { id, pseudo }, ...this.openSession(id) };
   }
 
-  async login(rawPseudo: string, password: string): Promise<{ user: User; token: string }> {
+  async login(rawPseudo: string, password: string): Promise<{ user: User; token: string; expiresAt: string }> {
     const row = this.db.prepare("SELECT id, pseudo, password_hash FROM users WHERE pseudo_key = ?").get(pseudoKey(rawPseudo)) as
       | { id: number; pseudo: string; password_hash: string }
       | undefined;
     const ok = await compare(password.slice(0, 200), row?.password_hash ?? (await this.dummyHash));
     if (!row || !ok) throw new AccountError("Pseudo ou mot de passe incorrect.", 401);
-    return { user: { id: row.id, pseudo: row.pseudo }, token: this.openSession(row.id) };
+    return { user: { id: row.id, pseudo: row.pseudo }, ...this.openSession(row.id) };
   }
 
   /** L'utilisateur d'un jeton de session, null s'il est inconnu ou expiré. */
@@ -151,6 +151,13 @@ export class AccountStore {
       return null;
     }
     return { id: row.id, pseudo: row.pseudo };
+  }
+
+  /** Échéance (date ISO) de la session d'un jeton, null s'il est inconnu ou expiré. Fixe : le jeton ne la repousse pas. */
+  sessionExpiry(token: string | undefined): string | null {
+    if (!token || token.length > 64) return null;
+    const row = this.db.prepare("SELECT expires_at FROM sessions WHERE token_hash = ?").get(sha256(token)) as { expires_at: string } | undefined;
+    return row && Date.parse(row.expires_at) > this.now() ? row.expires_at : null;
   }
 
   logout(token: string): void {
@@ -169,12 +176,13 @@ export class AccountStore {
     this.db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(new Date(this.now()).toISOString());
   }
 
-  private openSession(userId: number): string {
+  private openSession(userId: number): { token: string; expiresAt: string } {
     const token = randomBytes(32).toString("base64url");
     const now = this.now();
+    const expiresAt = new Date(now + SESSION_DAYS * 86_400_000).toISOString();
     this.db
       .prepare("INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
-      .run(sha256(token), userId, new Date(now).toISOString(), new Date(now + SESSION_DAYS * 86_400_000).toISOString());
-    return token;
+      .run(sha256(token), userId, new Date(now).toISOString(), expiresAt);
+    return { token, expiresAt };
   }
 }
