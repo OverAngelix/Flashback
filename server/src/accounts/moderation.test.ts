@@ -22,9 +22,25 @@ describe("filtre des pseudos", () => {
     }
   });
 
+  it("refuse les noms de personnalités et de partis politiques", () => {
+    for (const bad of ["Mélenchon2027", "Macron", "xX_Zemmour_Xx", "Le Pen", "LePen2027", "Trump", "VivePoutine", "Bardella", "LFI", "Heil Putin", "Rassemblement National"]) {
+      assert.equal(isOffensive(bad), true, `${bad} devrait être refusé`);
+    }
+    for (const ok of ["Trumpette", "Penelope", "Hélène Penot", "François", "Philippe", "Gauche Droite"]) {
+      assert.equal(isOffensive(ok), false, `${ok} ne devrait pas être refusé`);
+    }
+  });
+
   it("réserve les noms qui se feraient passer pour le jeu", () => {
     assert.equal(isReserved("admin"), true);
     assert.equal(isReserved("flashback"), true);
     assert.equal(isReserved("jeanluc"), false);
+  });
+
+  it("réserve aussi les mots à lettres doublées, sous leur forme de clé de pseudo", () => {
+    for (const key of ["null", "unknown", "undefined", "support", "nulll", "unkn0wn"]) {
+      assert.equal(isReserved(key), true, `${key} devrait être réservé`);
+    }
+    assert.equal(isReserved("nullard"), false);
   });
 });

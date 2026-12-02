@@ -1,5 +1,5 @@
 /**
- * Filtre des pseudos de compte : sexuel, injurieux, haineux. C'est une première barrière, pas une
+ * Filtre des pseudos de compte : sexuel, injurieux, haineux, politique (personnalités et partis). C'est une première barrière, pas une
  * garantie : la liste se complète ici au fil des signalements.
  *
  * Deux listes pour éviter de refuser « Constance » ou « Dupont » :
@@ -21,6 +21,11 @@ const STRONG = [
   // haine
   "nigger", "nigga", "nigg", "negre", "bougnoule", "bicot", "youpin", "chintoque", "sidaique", "hitler", "goebbels", "himmler", "mussolini", "heilhitler",
   "whitepower", "genocide",
+  // politique : personnalités et partis (racines longues ; les noms courts ou communs sont dans WORDS)
+  "macron", "melenchon", "zemmour", "sarkozy", "hollande", "mitterrand", "petain", "bardella", "retailleau", "philippot", "villepin", "chirac",
+  "bolsonaro", "erdogan", "poutine", "putin", "zelensky", "netanyahu", "stalin", "staline", "ceausescu", "kimjong", "ayatollah",
+  "rassemblementnational", "frontnational", "reconquete", "insoumis", "fasciste", "fascism", "communiste", "gauchiasse", "droitard",
+  "ultradroite", "ultragauche", "extremedroite", "extremegauche",
 ];
 
 const WORDS = [
@@ -33,6 +38,8 @@ const WORDS = [
   "trisomique", "crevard", "merdeux",
   // haine
   "nazi", "nazis", "kkk", "negro", "nigger", "raton", "feuj", "nsdap", "heil", "daech", "fiotte", "pedale", "travelo", "tafiole",
+  // politique, noms courts ou ambigus (refusés seulement comme mot entier : « Trumpette » reste possible)
+  "trump", "biden", "obama", "lepen", "lfi", "pcf", "npa", "lrem", "zadig", "lenin", "lenine", "hamas", "hezbollah", "antifa", "facho", "fachos", "macronie", "sarko",
 ];
 
 const LEET: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "9": "g", "@": "a", $: "s", "!": "i", "€": "e", "|": "i", "+": "t" };
@@ -59,8 +66,13 @@ function wordsOf(pseudo: string): string[] {
     .filter((w) => w.length > 0);
 }
 
-/** Vrai si le pseudo contient un terme interdit. */
+/** Vrai si le pseudo contient un terme interdit (aussi sans ses chiffres finaux : « LePen2027 », « Pute69 »). */
 export function isOffensive(pseudo: string): boolean {
+  const trimmed = pseudo.replace(/\d+$/, "");
+  return containsForbidden(pseudo) || (trimmed !== pseudo && trimmed.length > 0 && containsForbidden(trimmed));
+}
+
+function containsForbidden(pseudo: string): boolean {
   const words = wordsOf(pseudo);
   const collapsed = words.join("");
   // Lettres seules (« p.u.t.e », « p u t e ») : le pseudo entier, avec ou sans « x » décoratifs autour.
@@ -71,6 +83,10 @@ export function isOffensive(pseudo: string): boolean {
 }
 
 /** Pseudos réservés : on ne doit pas pouvoir se faire passer pour le jeu ou son éditeur. */
-const RESERVED = ["admin", "administrateur", "administrator", "moderateur", "moderator", "modo", "flashback", "overangelix", "hote", "host", "systeme", "system", "serveur", "server", "support", "anonyme", "anonymous", "invite", "guest", "joueur", "toi", "null", "undefined"].map(squash);
+const RESERVED = ["admin", "administrateur", "administrator", "moderateur", "moderator", "modo", "flashback", "overangelix", "hote", "host", "systeme", "system", "serveur", "server", "support", "anonyme", "anonymous", "invite", "guest", "joueur", "toi", "null", "undefined", "unknown", "inconnu", "none", "nil", "root", "default"].map(squash);
 
-export const isReserved = (key: string): boolean => RESERVED.includes(key);
+/**
+ * La clé est réduite comme la liste (« null » → « nul », « suport »), sinon les mots à lettres doublées ne seraient jamais reconnus ;
+ * `normalize` attrape aussi « nu11 » ou « adm1n ».
+ */
+export const isReserved = (key: string): boolean => RESERVED.includes(normalize(key));
