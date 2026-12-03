@@ -60,6 +60,18 @@ export class RoomManager {
     return this.rooms.size;
   }
 
+  /** Les salles ouvertes en ce moment, en chiffres (page d'administration) : ni code, ni nom, ni titre. */
+  liveSummary(): { rooms: number; maxRooms: number; multi: number; solo: number; players: number; byPhase: Record<string, number> } {
+    const summary = { rooms: this.rooms.size, maxRooms: this.maxRooms, multi: 0, solo: 0, players: 0, byPhase: {} as Record<string, number> };
+    for (const room of this.rooms.values()) {
+      if (room.solo) summary.solo++;
+      else summary.multi++;
+      summary.players += room.game.players.length;
+      summary.byPhase[room.game.phase] = (summary.byPhase[room.game.phase] ?? 0) + 1;
+    }
+    return summary;
+  }
+
   createRoom(solo?: SoloRoomOptions): Room {
     if (this.rooms.size >= this.maxRooms) throw new GameError("Le serveur est plein, réessayez plus tard.");
     let code: string;

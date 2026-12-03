@@ -7,7 +7,10 @@ import type { AccountStore } from "../accounts/accounts.js";
 import type { StatsStore } from "../accounts/stats.js";
 import type { LinkWatchState } from "../catalog/links.js";
 import type { Catalog } from "../catalog/store.js";
+import type { AdminAuth } from "../admin/auth.js";
 import { registerAccountRoutes } from "./accounts.js";
+import { registerAdminRoutes } from "./admin.js";
+import type { Database } from "../db/database.js";
 import { attachWebSocket } from "../net/ws.js";
 import type { RoomManager } from "../rooms/manager.js";
 
@@ -19,6 +22,8 @@ export interface AppOptions {
   /** Comptes et statistiques : sans eux, aucune route /api/auth, /api/me ni /api/leaderboard. */
   accounts?: AccountStore;
   stats?: StatsStore;
+  /** Administration en lecture seule : sans identifiants configurés, aucune route /api/admin n'existe. */
+  admin?: { auth: AdminAuth; db: Database; dbPath?: string };
   logger?: boolean;
   /** Dossier du client compilé (client/dist). S'il existe, il est servi sur / avec repli vers index.html. */
   clientDir?: string;
@@ -30,7 +35,7 @@ export interface AppOptions {
  * Serveur HTTP. N'expose volontairement aucune route qui renvoie les titres, artistes ou années :
  * pendant une partie, ils ne sont révélés qu'après le placement (voir le moteur de jeu).
  */
-export function buildApp({ catalog, rooms, links, accounts, stats, clientDir, logger = false, heartbeatMs }: AppOptions): FastifyInstance {
+export function buildApp({ catalog, rooms, links, accounts, stats, admin, clientDir, logger = false, heartbeatMs }: AppOptions): FastifyInstance {
   // Derrière Traefik : l'adresse du client est dans X-Forwarded-For (journaux et limite d'essais).
   const app = Fastify({ logger, trustProxy: true });
 
@@ -63,6 +68,8 @@ export function buildApp({ catalog, rooms, links, accounts, stats, clientDir, lo
   });
 
   if (accounts && stats) registerAccountRoutes(app, { accounts, stats, catalog });
+
+  if (admin) registerAdminRoutes(app, { auth: admin.auth, db: admin.db, ...(admin.dbPath ? { dbPath: admin.dbPath } : {}), catalog, rooms, ...(links ? { links } : {}) });
 
   attachWebSocket(app, rooms, heartbeatMs);
 
