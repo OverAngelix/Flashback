@@ -33,7 +33,7 @@ const booting = ref(settings.splash && !new URLSearchParams(location.search).has
 // Une manette d'une partie à plusieurs reste toujours muette, formulaire pour rejoindre compris :
 // c'est l'écran hôte qui joue la musique (dix téléphones dans la pièce, sinon dix musiques).
 const quiet = computed(() => {
-  if (route.path === "/play" || route.path.startsWith("/join/")) return true;
+  if (route.path === "/play" || route.path.startsWith("/join/") || route.path === "/administration-flashback") return true;
   const view = connection.state.view;
   if (!view || !["/host", "/solo/play"].includes(route.path)) return false;
   return view.phase !== "lobby";
