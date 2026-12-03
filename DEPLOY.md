@@ -66,6 +66,17 @@ kubectl -n dev logs deploy/flashback-server | grep "Base de données"
 
 `fsGroup: 1000` donne à l'utilisateur `node` de l'image le droit d'écrire dans le volume ; sans lui, le serveur s'arrête au démarrage (`unable to open database file`).
 
+**Page d'administration** (`/administration-flashback`, lecture seule : comptes, parties par jour, heures de jeu, catégories, campagne, dernières parties avec les pseudos, état du serveur). Barrée par un identifiant et un mot de passe propres à l'administrateur, lus dans l'environnement du serveur ; sans eux la page n'existe pas (le serveur répond 404). Le mot de passe fait 12 caractères au moins, sinon la page reste désactivée (un avertissement est écrit dans les journaux) :
+
+```bash
+kubectl -n dev create secret generic flashback-admin \
+  --from-literal=user='<identifiant>' --from-literal=password='<mot de passe long>'
+kubectl -n dev rollout restart deploy/flashback-server   # à refaire si le Secret change
+kubectl -n dev logs deploy/flashback-server | grep Administration   # « Administration activée… »
+```
+
+Les sessions administrateur durent 8 h et sont en mémoire : un redémarrage du serveur déconnecte. Cinq échecs de connexion bloquent une adresse 15 minutes.
+
 **Consulter les statistiques** (lecture seule, le jeu peut tourner pendant ce temps). Une ligne de `stats` par partie lancée, à partir de la mise en ligne de la version avec les comptes : avant, rien n'était enregistré. Les dates sont en UTC.
 
 Parties par jour et par mode, et nombre de comptes :

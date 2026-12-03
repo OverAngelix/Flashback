@@ -20,6 +20,7 @@ Pour comprendre le jeu dans son ensemble avant d'entrer dans le détail : [vue-d
 | 10 | Solo (partie libre et campagne) | Terminé (validé sur appareils) | [10-solo.md](10-solo.md) |
 | 11 | Commentateur (écran hôte) | Bêta (voix provisoires) | [11-commentateur.md](11-commentateur.md) |
 | 12 | Comptes, base de données et classement | Fait (volume à créer sur le VPS) | [12-comptes.md](12-comptes.md) |
+| 13 | Administration (lecture seule) | Fait (Secret à créer sur le VPS) | [13-administration.md](13-administration.md) |
 
 Statuts : À faire · En cours · Terminé · V2 (reporté).
 

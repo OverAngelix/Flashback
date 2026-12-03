@@ -33,6 +33,20 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
+          # Administration (/administration-flashback) : sans ce Secret, la page n'existe pas.
+          env:
+            - name: FLASHBACK_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: flashback-admin
+                  key: user
+                  optional: true
+            - name: FLASHBACK_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: flashback-admin
+                  key: password
+                  optional: true
           volumeMounts:
             - name: db
               mountPath: /app/db
