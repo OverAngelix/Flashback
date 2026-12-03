@@ -29,7 +29,7 @@ for (const f of ["server/dist/index.js", "client/dist/index.html"]) {
 
 // Le vrai serveur, sur un port dédié.
 const server = spawn("node", ["dist/index.js"], { cwd: ROOT + "server", // Base SQLite jetable : le test ne touche jamais à la vraie.
-  env: { ...process.env, PORT, FLASHBACK_DB: mkdtempSync(tmpdir() + "/flashback-e2e-") + "/test.db" } });
+  env: { ...process.env, PORT, FLASHBACK_DB: mkdtempSync(tmpdir() + "/flashback-e2e-") + "/test.db", FLASHBACK_ADMIN_USER: "patron", FLASHBACK_ADMIN_PASSWORD: "mot-de-passe-admin-e2e" } });
 await new Promise((resolve, reject) => {
   const timer = setTimeout(() => reject(new Error("Le serveur n'a pas démarré.")), 10000);
   server.stdout.on("data", (d) => String(d).includes("titres chargés") && (clearTimeout(timer), resolve()));
@@ -981,6 +981,35 @@ try {
   await solo.waitForSelector(sel("session-expired"), { hidden: true });
   if (await solo.evaluate(() => localStorage.getItem("flashback.account"))) throw new Error("le jeton mort devrait être oublié");
   ok("compte : une session expirée prévient et empêche de jouer en solo pour rien");
+
+  // Administration (lecture seule) : barrée par identifiant et mot de passe, le compte d'un joueur n'ouvre rien.
+  await solo.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await go(solo, BASE + "/administration-flashback");
+  await painted(solo, sel("admin-login"), "connexion de l'administration");
+  if (await solo.$(sel("admin-tiles"))) throw new Error("le tableau de bord ne doit pas s'afficher sans connexion");
+  await fill("admin-user", "Testeur");
+  await fill("admin-password", "motdepasse1");
+  await solo.click(sel("admin-submit"));
+  await painted(solo, sel("admin-error"), "refus du compte d'un joueur");
+  if (await solo.$(sel("admin-tiles"))) throw new Error("un compte de joueur ne doit pas ouvrir l'administration");
+  await fill("admin-user", "patron");
+  await fill("admin-password", "mot-de-passe-admin-e2e");
+  await solo.click(sel("admin-submit"));
+  await painted(solo, sel("admin-tiles"), "tableau de bord");
+  await painted(solo, sel("admin-chart-days"), "graphique des parties par jour");
+  await painted(solo, sel("admin-accounts"), "liste des comptes");
+  if (!(await text(solo, sel("admin-accounts"))).includes("Testeur")) throw new Error("le compte Testeur devrait être dans la liste");
+  if (Number(await text(solo, sel("admin-games"))) < 2) throw new Error("les parties lancées devraient être comptées");
+  if (!(await text(solo, sel("admin-recent"))).includes("Testeur")) throw new Error("les dernières parties devraient lister Testeur");
+  const adminText = await solo.evaluate(() => document.body.innerText);
+  if (/\$2[aby]\$|password_hash/.test(adminText)) throw new Error("un hachage de mot de passe est affiché");
+  if (await solo.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error("l'administration déborde en largeur");
+  await shot(solo, "29-admin");
+  await solo.setViewport({ width: 390, height: 800 });
+  if (await solo.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error("l'administration déborde en largeur sur téléphone");
+  await shot(solo, "30-admin-phone");
+  await solo.setViewport({ width: 1280, height: 720 });
+  ok("administration : refusée aux joueurs, tableau de bord pour l'administrateur (comptes, parties, graphiques)");
 } catch (e) {
   console.log("✗ ÉCHEC :", e.message);
   for (const [k, p] of Object.entries(pages)) await p.screenshot({ path: OUT + "fail-" + k + ".png" }).catch(() => {});
