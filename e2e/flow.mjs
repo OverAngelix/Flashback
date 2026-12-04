@@ -938,10 +938,47 @@ try {
   ok("compte : création depuis l'accueil, la campagne et le record du navigateur sont repris dans le compte");
 
   await go(solo, BASE + "/classement");
-  await painted(solo, sel("board-rows"), "classement");
-  // Sans score pour tout le catalogue, le classement s'ouvre sur la sélection la plus jouée (ici celle de la partie libre).
-  if (!(await text(solo, sel("board-rows"))).includes("Testeur")) throw new Error("le joueur devrait être au classement");
+  // Un classement par sélection exacte : la partie libre a été jouée en « Français », le général reste vide.
+  await painted(solo, sel("board-empty"), "classement général vide");
+  if ((await text(solo, sel("board-title"))) !== "Général") throw new Error("le classement s'ouvre sur « Général »");
+  // Grand écran : les filtres sont toujours affichés à droite des scores. Téléphone : un bouton ouvre un tiroir à droite.
+  const disabled = (id) => solo.evaluate((q) => document.querySelector(q + " input").disabled, sel("board-check-" + id));
+  await painted(solo, sel("board-check-fr"), "cases à cocher à droite des scores");
+  if (await solo.$(sel("board-filters-open"))) throw new Error("pas de bouton « Filtres » sur grand écran : le panneau est toujours ouvert");
+  const sideBySide = await solo.evaluate((a, b) => document.querySelector(a).getBoundingClientRect().right <= document.querySelector(b).getBoundingClientRect().left + 1, sel("board-empty"), sel("board-filters-panel"));
+  if (!sideBySide) throw new Error("les filtres doivent être à droite des scores");
+  await sleep(300);
+  await shot(solo, "27a-leaderboard-filters");
+  // Seule « Français » a été jouée : les catégories qui ne mènent à aucun classement sont grisées.
+  if (await disabled("fr")) throw new Error("« Français » doit être cochable");
+  if (!(await disabled("pop"))) throw new Error("« Pop » ne mène à aucun classement : la case doit être grisée");
+  await solo.click(sel("board-check-fr"));
+  await painted(solo, sel("board-rows"), "classement Français");
+  if (!(await text(solo, sel("board-rows"))).includes("Testeur")) throw new Error("le joueur devrait être au classement Français");
+  if (!(await disabled("pop"))) throw new Error("« Français + Pop » n'a jamais été joué : « Pop » reste grisée");
+  await solo.click(sel("board-filters-clear"));
+  await painted(solo, sel("board-empty"), "classement général après effacement");
+  if ((await text(solo, sel("board-title"))) !== "Général") throw new Error("effacer les filtres revient au général");
+  await solo.click(sel("board-check-fr"));
+  await painted(solo, sel("board-rows"), "classement Français de nouveau");
   await shot(solo, "27-leaderboard");
+  // Téléphone : même bouton, tiroir à droite ; le classement reste en haut. Le mode téléphone recharge la page (sélection remise à « Général »).
+  const wide = solo.viewport();
+  await solo.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await painted(solo, sel("board-filters-open"), "bouton des filtres sur téléphone");
+  await shot(solo, "27b-leaderboard-phone");
+  await solo.click(sel("board-filters-open"));
+  await painted(solo, sel("board-check-fr"), "cases à cocher du tiroir");
+  await sleep(400);
+  await shot(solo, "27c-leaderboard-drawer");
+  await solo.click(sel("board-check-fr"));
+  await painted(solo, sel("board-rows"), "Français depuis le tiroir");
+  if ((await text(solo, sel("board-title"))) !== "Français") throw new Error("titre après case cochée : " + (await text(solo, sel("board-title"))));
+  await solo.click(sel("board-filters-clear"));
+  await solo.click(sel("board-filters-done"));
+  await sleep(400);
+  if ((await text(solo, sel("board-title"))) !== "Général") throw new Error("effacer dans le tiroir revient au général");
+  await solo.setViewport(wide);
   ok("compte : le record apparaît au classement");
 
   // Une partie libre connectée : le serveur inscrit le résultat au compte, sous son pseudo.
@@ -1011,7 +1048,7 @@ try {
   await solo.setViewport({ width: 1280, height: 720 });
   ok("administration : refusée aux joueurs, tableau de bord pour l'administrateur (comptes, parties, graphiques)");
 } catch (e) {
-  console.log("✗ ÉCHEC :", e.message);
+  console.log("✗ ÉCHEC :", e.message, (e.stack || "").split("\n").filter((l) => l.includes("flow.mjs")).join(" "));
   for (const [k, p] of Object.entries(pages)) await p.screenshot({ path: OUT + "fail-" + k + ".png" }).catch(() => {});
   console.log("HTML hôte:", (await pages["hôte"].evaluate(() => document.body.innerText)).slice(0, 600));
   process.exitCode = 1;
