@@ -116,7 +116,8 @@ export function registerAccountRoutes(app: FastifyInstance, { accounts, stats, c
     return {
       selection,
       entries: stats.leaderboard(selection, 20),
-      selections: stats.leaderboardSelections(12),
+      // Toutes les sélections jouées (plafonnées) : le client s'en sert pour ne proposer que des cases qui mènent à un classement.
+      selections: stats.leaderboardSelections(500),
     };
   });
 }
